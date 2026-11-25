@@ -2,6 +2,7 @@ import type { FeatureSummary } from "@/features/feature";
 import type { Project, ProjectMember } from "@/features/project";
 import type { SelectOption } from "@/shared/ui/select-field";
 import type {
+  CardAssignee,
   CardPriority,
   CardRelationKind,
   CardState,
@@ -159,6 +160,23 @@ export function toStateOptions(states: CardState[]): SelectOption[] {
 
 export function toAssigneeOptions(team: ProjectMember[]): SelectOption[] {
   return team.map(member => ({ value: member.userId, label: member.name }));
+}
+
+export function withAssigneeOption(
+  options: SelectOption[],
+  assignee: CardAssignee | null
+): SelectOption[] {
+  if (!assignee || options.some(option => option.value === assignee.userId)) {
+    return options;
+  }
+
+  return [...options, { value: assignee.userId, label: assignee.name }];
+}
+
+export function toChosenAssignee(options: SelectOption[], userId: string): CardAssignee | null {
+  const chosen = options.find(option => option.value === userId);
+
+  return chosen && userId !== NO_ASSIGNEE ? { userId, name: chosen.label } : null;
 }
 
 export function toFeatureOptions(features: FeatureSummary[]): SelectOption[] {

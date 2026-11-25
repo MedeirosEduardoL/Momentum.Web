@@ -2,9 +2,10 @@ import { useRef, useState, type DragEventHandler, type ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
 import { SelectField, type SelectOption } from "@/shared/ui/select-field";
 import { useOutsidePress } from "@/shared/ui/use-outside-press";
+import { NO_ASSIGNEE, toChosenAssignee, withAssigneeOption } from "../model/lib/card-options";
 import { CARD_TYPE_EDGE_CLASSES } from "../model/lib/card-type-colors";
 import type { CardMoveHandler, CardSummary, CardTaskKind } from "../model/types/card.types";
-import { CardAssigneeChip } from "./card-assignee-chip";
+import { CardAssigneeSelect } from "./card-assignee-select";
 import { CardIdentifier } from "./card-identifier";
 import { CardPriorityBadge } from "./card-priority-badge";
 import { CardTileActions } from "./card-tile-actions";
@@ -39,6 +40,7 @@ export function CardTile({
   const [openKind, setOpenKind] = useState<CardTaskKind | null>(null);
   const [addingKind, setAddingKind] = useState<CardTaskKind | null>(null);
   const tileRef = useRef<HTMLLIElement>(null);
+  const cardAssigneeOptions = withAssigneeOption(assigneeOptions, card.assignee);
 
   useOutsidePress({
     isActive: openKind !== null,
@@ -60,6 +62,13 @@ export function CardTile({
   function addSubitem(kind: CardTaskKind) {
     setAddingKind(kind);
     setOpenKind(kind);
+  }
+
+  function changeAssignee(userId: string) {
+    onMove(card, {
+      cardStateId: card.state.id,
+      assignee: toChosenAssignee(cardAssigneeOptions, userId),
+    });
   }
 
   return (
@@ -95,7 +104,13 @@ export function CardTile({
         />
       )}
       <div className="flex items-center justify-between gap-2">
-        <CardAssigneeChip assignee={card.assignee} />
+        <CardAssigneeSelect
+          label={`Responsável de ${card.identifier}`}
+          value={card.assignee?.userId ?? NO_ASSIGNEE}
+          options={cardAssigneeOptions}
+          disabled={isLocked}
+          onValueChange={changeAssignee}
+        />
         <SelectField
           variant="quiet"
           isLabelHidden

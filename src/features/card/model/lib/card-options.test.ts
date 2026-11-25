@@ -25,7 +25,9 @@ import {
   toFeatureOptions,
   toProjectOptions,
   toRelatedCardOptions,
+  toChosenAssignee,
   toStateOptions,
+  withAssigneeOption,
 } from "./card-options";
 
 function cardSummary(id: string, identifier: string, title: string): CardSummary {
@@ -212,6 +214,34 @@ describe("toAssigneeOptions", () => {
       { value: "user-1", label: "Ana Souza" },
       { value: "user-2", label: "Bia Lima" },
     ]);
+  });
+});
+
+describe("withAssigneeOption", () => {
+  const options = [NO_ASSIGNEE_OPTION, { value: "user-1", label: "Ana Souza" }];
+
+  it("mantém as opções quando o responsável já está nelas ou não há responsável", () => {
+    expect(withAssigneeOption(options, { userId: "user-1", name: "Ana Souza" })).toBe(options);
+    expect(withAssigneeOption(options, null)).toBe(options);
+  });
+
+  it("acrescenta o responsável que não está nas opções, como quem saiu do time", () => {
+    expect(withAssigneeOption(options, { userId: "user-9", name: "Caio Reis" })).toEqual([
+      ...options,
+      { value: "user-9", label: "Caio Reis" },
+    ]);
+  });
+});
+
+describe("toChosenAssignee", () => {
+  const options = [NO_ASSIGNEE_OPTION, { value: "user-1", label: "Ana Souza" }];
+
+  it("devolve a pessoa escolhida com o nome da opção", () => {
+    expect(toChosenAssignee(options, "user-1")).toEqual({ userId: "user-1", name: "Ana Souza" });
+  });
+
+  it("devolve nenhum responsável para a opção sem responsável", () => {
+    expect(toChosenAssignee(options, "")).toBeNull();
   });
 });
 

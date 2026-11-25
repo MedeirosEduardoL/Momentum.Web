@@ -210,7 +210,9 @@ describe("CardStateColumns — o que mostra", () => {
     expect(shown.getByText("Issue")).toBeVisible();
     expect(shown.getByRole("link", { name: "Card 12" })).toHaveAttribute("href", "/cards/card-12");
     expect(shown.getByText("Alta")).toHaveTextContent("Prioridade Alta");
-    expect(shown.getByText("Ana Souza")).toBeVisible();
+    expect(shown.getByRole("combobox", { name: "Responsável de MOM-12" })).toHaveDisplayValue(
+      "Ana Souza"
+    );
     expect(shown.getByRole("button", { name: "Tasks de MOM-12: 2 de 3 concluídos" })).toBeVisible();
     expect(shown.getByRole("button", { name: "Bugs de MOM-12: 0 de 1 concluídos" })).toBeVisible();
     expect(
@@ -223,7 +225,9 @@ describe("CardStateColumns — o que mostra", () => {
 
     const shown = within(tile("Card 13"));
 
-    expect(shown.getByText("Sem responsável")).toBeVisible();
+    expect(shown.getByRole("combobox", { name: "Responsável de MOM-13" })).toHaveDisplayValue(
+      "Sem responsável"
+    );
     expect(shown.queryByText(/Prioridade/)).toBeNull();
     expect(shown.queryByRole("button", { name: /de MOM-13:/ })).toBeNull();
   });
@@ -337,6 +341,46 @@ describe("CardStateColumns — mover pelo seletor do cartão", () => {
     );
     expect(await within(zone("Novo")).findByRole("link", { name: "Card 13" })).toBeVisible();
     expect(screen.getByRole("combobox", { name: "Estado de MOM-13" })).toBeEnabled();
+  });
+});
+
+describe("CardStateColumns — trocar o responsável pelo nome no cartão", () => {
+  it("dá o card a quem foi escolhido pelo nome, sem mudar o estado, e relê as colunas", async () => {
+    const user = renderColumns();
+    const assignee = within(tile("Card 13")).getByRole("combobox", {
+      name: "Responsável de MOM-13",
+    });
+    await within(assignee).findByRole("option", { name: "Ana Souza" });
+
+    await user.selectOptions(assignee, "Ana Souza");
+
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(setCardAssignee).mock.calls[0][0]).toEqual({
+      cardId: "card-13",
+      userId: "user-1",
+    });
+    expect(updateCard).not.toHaveBeenCalled();
+  });
+
+  it("tira o responsável pelo nome e mostra o card sem ele enquanto grava", async () => {
+    vi.mocked(setCardAssignee).mockReturnValue(neverSettles());
+    const user = renderColumns();
+
+    await user.selectOptions(
+      within(tile("Card 12")).getByRole("combobox", { name: "Responsável de MOM-12" }),
+      "Sem responsável"
+    );
+
+    expect(vi.mocked(setCardAssignee).mock.calls[0][0]).toEqual({
+      cardId: "card-12",
+      userId: null,
+    });
+    expect(
+      within(tile("Card 12")).getByRole("combobox", { name: "Responsável de MOM-12" })
+    ).toHaveDisplayValue("Sem responsável");
+    expect(
+      within(tile("Card 14")).getByRole("combobox", { name: "Responsável de MOM-14" })
+    ).toBeDisabled();
   });
 });
 

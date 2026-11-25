@@ -4,8 +4,9 @@ import { Button } from "@/shared/ui/button";
 import type { SelectOption } from "@/shared/ui/select-field";
 import { useListCardTasks } from "../api/card.queries";
 import { useCardTaskActions } from "../model/hooks/use-card-task-actions";
-import { CARD_TASK_KIND_PLURAL_LABELS } from "../model/lib/card-options";
+import { CARD_TASK_KIND_PLURAL_LABELS, withAssigneeOption } from "../model/lib/card-options";
 import type { CardSummary, CardTask, CardTaskKind } from "../model/types/card.types";
+import { CardAssigneeSelect } from "./card-assignee-select";
 import { CardTaskDialog } from "./card-task-dialog";
 import { CardTileSubitemForm } from "./card-tile-subitem-form";
 
@@ -63,16 +64,25 @@ export function CardTileSubitemList({
                 }
                 className="mt-0.5 size-4 shrink-0 accent-accent disabled:opacity-50"
               />
-              <button
-                type="button"
-                onClick={() => setOpenTaskId(task.id)}
-                className={cn(
-                  "min-w-0 rounded-sm text-left break-words underline-offset-2 transition-colors duration-150 ease-out hover:text-accent-text hover:underline",
-                  isDone(task) && "text-ink-subtle line-through"
-                )}
-              >
-                {task.title}
-              </button>
+              <div className="flex min-w-0 flex-col items-start gap-1">
+                <button
+                  type="button"
+                  onClick={() => setOpenTaskId(task.id)}
+                  className={cn(
+                    "min-w-0 rounded-sm text-left break-words underline-offset-2 transition-colors duration-150 ease-out hover:text-accent-text hover:underline",
+                    isDone(task) && "text-ink-subtle line-through"
+                  )}
+                >
+                  {task.title}
+                </button>
+                <CardAssigneeSelect
+                  label={`Responsável pelo subitem ${task.title}`}
+                  value={actions.selectedOf(task).assigneeId}
+                  options={withAssigneeOption(assigneeOptions, task.assignee)}
+                  disabled={actions.isBusy}
+                  onValueChange={userId => actions.changeAssignee(task, userId)}
+                />
+              </div>
             </li>
           ))}
         </ul>

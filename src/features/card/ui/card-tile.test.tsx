@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useListProjectMembers } from "@/features/project";
 import { createQueryWrapper } from "@/test/query-wrapper";
-import { createCardTask, listCardTasks, updateCardTask } from "../api/card-task.service";
+import {
+  createCardTask,
+  listCardTasks,
+  setCardTaskAssignee,
+  updateCardTask,
+} from "../api/card-task.service";
 import type { CardState, CardSummary, CardTask } from "../model/types/card.types";
 import { CardTile } from "./card-tile";
 
@@ -52,7 +57,9 @@ const tasks: CardTask[] = [
 ];
 const onSubitemsChanged = vi.fn();
 
-function renderTile() {
+const NO_ASSIGNEE_OPTIONS = [{ value: "", label: "Sem responsável" }];
+
+function renderTile(assigneeOptions = NO_ASSIGNEE_OPTIONS) {
   render(
     <>
       <ul>
@@ -60,7 +67,7 @@ function renderTile() {
           card={card}
           titleLink={<a href="/cards/card-1">{card.title}</a>}
           stateOptions={[{ value: fresh.id, label: fresh.name }]}
-          assigneeOptions={[{ value: "", label: "Sem responsável" }]}
+          assigneeOptions={assigneeOptions}
           isLocked={false}
           isDragged={false}
           onDragStart={vi.fn()}
@@ -85,6 +92,7 @@ beforeEach(() => {
   vi.mocked(listCardTasks).mockReset().mockResolvedValue(tasks);
   vi.mocked(updateCardTask).mockReset().mockResolvedValue(subitem);
   vi.mocked(createCardTask).mockReset().mockResolvedValue(subitem);
+  vi.mocked(setCardTaskAssignee).mockReset().mockResolvedValue(undefined);
   onSubitemsChanged.mockClear();
 });
 
@@ -130,6 +138,22 @@ describe("CardTile — subitens", () => {
     expect(vi.mocked(updateCardTask).mock.calls[0][0]).toEqual({
       cardTaskId: "task-2",
       state: "done",
+    });
+    await waitFor(() => expect(onSubitemsChanged).toHaveBeenCalledTimes(1));
+  });
+
+  it("troca o responsável do subitem pelo nome na lista do cartão e relê as colunas", async () => {
+    const user = renderTile([...NO_ASSIGNEE_OPTIONS, { value: "user-1", label: "Ana Souza" }]);
+    await user.click(screen.getByRole("button", { name: /^Tasks de MOM-12/ }));
+
+    await user.selectOptions(
+      await screen.findByRole("combobox", { name: "Responsável pelo subitem Criar a tela" }),
+      "Ana Souza"
+    );
+
+    expect(vi.mocked(setCardTaskAssignee).mock.calls[0][0]).toEqual({
+      cardTaskId: "task-2",
+      userId: "user-1",
     });
     await waitFor(() => expect(onSubitemsChanged).toHaveBeenCalledTimes(1));
   });

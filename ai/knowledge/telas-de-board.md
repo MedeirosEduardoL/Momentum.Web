@@ -3,9 +3,10 @@ id: telas-de-board
 titulo: O board escolhe quais cards aparecem, a feature de card os cria na primeira coluna e os move entre colunas e raias, e a tela relê as colunas depois de todo movimento e de todo card novo
 status: ativo
 criado: 2026-10-13
-atualizado: 2026-10-22
+atualizado: 2026-11-25
 touches:
   - src/features/card/ui/card-tile.tsx
+  - src/features/card/ui/card-assignee-select.tsx
   - src/features/card/ui/card-tile-subitem-buttons.tsx
   - src/features/card/ui/card-tile-subitem-list.tsx
   - src/features/card/ui/card-tile-subitem-form.tsx
@@ -96,6 +97,9 @@ simbolos:
   - BoardCardList
   - renderCardList
   - renderGroups
+  - CardAssigneeSelect
+  - withAssigneeOption
+  - toChosenAssignee
 relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organizacao, guard-de-rota, carga-inicial]
 ---
 
@@ -104,7 +108,9 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 - Mostra os cards de um projeto em colunas, uma por estado, pelo recorte de um board (um filtro
   salvo), com a visão por responsável.
 - Deixa mover um card de estado arrastando o cartão ou pelo seletor de estado dele, e trocar o
-  responsável soltando o cartão na raia de outra pessoa ou na de "Sem responsável".
+  responsável soltando o cartão na raia de outra pessoa ou na de "Sem responsável", ou clicando no
+  nome do responsável no cartão; o subitem aberto na lista do cartão troca de responsável pelo
+  nome também.
 - Pede confirmação antes de concluir um card com task aberta, porque concluir fecha as tasks.
 - Cria um card no topo da primeira coluna, só com o tipo e o título, e com o resto escolhido para
   ele aparecer no board aberto.
@@ -156,6 +162,12 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   então o movimento entre raias e colunas são duas gravações: o estado primeiro, como sempre, e o
   responsável depois, só se o estado passou. A alternativa, o responsável primeiro, deixaria o
   card na raia nova com o estado recusado, que é o que a pessoa via antes de soltar.
+- Clicar no nome do responsável troca a pessoa (pedido do usuário em 2026-11-25): o nome do
+  cartão e o de cada subitem da lista do cartão são seletores discretos, como o de estado, porque
+  dar trabalho a alguém sem agrupar por responsável exigia abrir o card. O do card passa pelo
+  `useMoveCard`, com o estado de agora: é a mesma gravação do movimento entre raias, com a mesma
+  derivação do movimento pendente, a mesma trava e a mesma releitura, em vez de uma segunda
+  mutation de responsável no board. O do subitem usa as ações de subitem que a lista já tinha.
 - A coluna nova é mostrada por derivação (`moveCard` sobre as colunas lidas mais o movimento
   pendente), e não escrevendo no cache: desfazer no erro é só esquecer o movimento, sem guardar
   cópia do que havia antes.
@@ -250,8 +262,8 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   `CardCompletionDialog`, que diz quantas tasks serão concluídas; "Voltar" ou fechar não grava
   nada. Sem task aberta, ou para um estado de outra categoria, segue sem perguntar.
 - INV-18: Soltar o card na raia de outra pessoa define o responsável como ela (`PUT`), soltar na
-  raia "Sem responsável" o tira (`DELETE`), e mover sem agrupar ou pelo seletor do cartão não
-  mexe no responsável. Soltar na raia e na coluna em que o card já está não chama a API.
+  raia "Sem responsável" o tira (`DELETE`), e mover sem agrupar ou pelo seletor de estado do
+  cartão não mexe no responsável. Soltar na raia e na coluna em que o card já está não chama a API.
 - INV-19: Quando o `board` da URL não está na lista do projeto e há outro board, a tela mostra o
   primeiro com o aviso de que aquele não existe mais; o aviso não aparece para o board que a
   própria tela acabou de excluir.
@@ -313,6 +325,15 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   numa camada por cima, não.
 - INV-39: `/projetos/$projectId/cards` e `/projetos/$projectId/features` só redirecionam (`replace`)
   para as visões do board, levando os filtros da lista ou a visão antiga.
+- INV-40: Todo cartão tem o seletor de responsável (`Responsável de <identificador>`), com "Sem
+  responsável" e o time, travado enquanto um movimento corre (INV-4). Escolher chama `onMove` com
+  o estado atual do card e o responsável escolhido, então só `setCardAssignee` grava (INV-1), e as
+  colunas são relidas (INV-3).
+- INV-41: Cada subitem da lista do cartão tem o seletor `Responsável pelo subitem <título>`, que
+  grava pelas ações de subitem (`useCardTaskActions`) e relê as colunas (INV-28).
+- INV-42: O responsável do card ou do subitem que não está no time carregado continua como opção
+  do próprio seletor (`withAssigneeOption`): o seletor nunca mostra "Sem responsável" para um
+  card que tem responsável.
 
 ## LIMITACOES
 
@@ -344,6 +365,8 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   outra pessoa depois da leitura não entra na conta, e o Core fecha as que houver.
 - Arrastar não funciona por teclado e, em toque, depende do navegador; o caminho garantido é o
   seletor do cartão.
+- O seletor de responsável é o nativo do navegador: mostra só os nomes, sem avatar nem busca, e um
+  time grande vira uma lista longa.
 - O papel é o do cache: quem perde a administração do projeto continua vendo criar, editar e
   excluir até a próxima consulta, e o Core recusa.
 - Board da URL que não existe mais dá lugar ao primeiro board do projeto, com o aviso, e o
@@ -382,8 +405,11 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 ## VERIFICACAO
 
 - `npx vitest run src/features/card/ui/card-tile.test.tsx` cobre os botões por tipo, a leitura só
-  ao abrir, a releitura das colunas, o cartão parado com a lista aberta e o menu de três pontos
-  (INV-27 a INV-29, INV-32).
+  ao abrir, a releitura das colunas, o cartão parado com a lista aberta, o menu de três pontos e
+  o responsável do subitem pelo nome (INV-27 a INV-29, INV-32, INV-41).
+- `npx vitest run src/features/card/ui/card-state-columns.test.tsx`, em "trocar o responsável pelo
+  nome no cartão", e `src/features/card/model/lib/card-options.test.ts`, em `withAssigneeOption` e
+  `toChosenAssignee` (INV-40, INV-42).
 - `npx vitest run src/features/board/ui/project-board.test.tsx` cobre o item "Acesso ao board", o
   diálogo e o selo e a troca de visão (INV-9, INV-34 a INV-37); `card-tile.test.tsx`, o clique
   fora (INV-38); `src/app/routes/board-search.test.ts`, `groups-search.test.ts` e

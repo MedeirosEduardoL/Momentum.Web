@@ -82,7 +82,8 @@ conta.
   tom da categoria do estado. A coluna é uma zona rebaixada, e o cartão, de vidro com a borda
   esquerda na cor do tipo, como no Azure DevOps, mostra identificador e tipo, a prioridade só
   quando alta ou urgente, o título (link para o card), os botões de subitens e, no rodapé, o avatar e o nome do responsável (ou "Sem responsável") e o seletor de
-  estado, discreto, com cara de texto.
+  estado, os dois discretos, com cara de texto: clicar no nome abre a escolha de outra pessoa do
+  time ou de "Sem responsável".
 - **Card novo.** "Novo card", no topo da primeira coluna, abre ali um formulário com o tipo e o
   título. Enter (ou "Criar card") cria; Esc (ou "Cancelar") fecha e devolve o foco ao botão. O
   card nasce no estado da primeira coluna, com o responsável escolhido no seletor "Responsável"
@@ -120,16 +121,24 @@ conta.
   vindo do `subitem_counts` do resumo; o de impedimentos fica em `danger-soft` enquanto há
   impedimento aberto. O clique abre, no próprio cartão, a lista daquele tipo: a caixa conclui ou
   reabre, o título abre o mini card do subitem (o mesmo diálogo da tela do card) e o campo de
-  baixo cria outro do mesmo tipo com Enter. A lista só é lida ao abrir, e toda mudança relê as
-  colunas, porque a contagem vem delas. Com a lista aberta, o cartão não arrasta.
+  baixo cria outro do mesmo tipo com Enter. Embaixo do título de cada subitem fica o responsável
+  dele, também com cara de texto, e clicar no nome troca a pessoa. A lista só é lida ao abrir, e
+  toda mudança relê as colunas, porque a contagem vem delas. Com a lista aberta, o cartão não
+  arrasta.
 - **Mover.** Arrastando o cartão para a coluna de outro estado, ou escolhendo o estado no seletor
   do cartão. O card aparece na coluna nova na hora, os cartões ficam travados, e as colunas são
   relidas quando o Core responde. Não há aviso de sucesso: o cartão no lugar novo já diz.
 - **Mover entre raias.** Agrupado por responsável, soltar o cartão na raia de outra pessoa troca
   o responsável para ela, e soltar na raia "Sem responsável" o tira; se a coluna também mudou, o
   estado muda junto. Dá para soltar na mesma coluna de outra raia, só para trocar o responsável. O
-  card aparece na raia e na coluna novas na hora, como no movimento entre colunas. O seletor do
-  cartão só muda o estado.
+  card aparece na raia e na coluna novas na hora, como no movimento entre colunas. O seletor de
+  estado do cartão só muda o estado.
+- **Trocar o responsável pelo nome** (pedido do usuário em 2026-11-25). O nome no rodapé do
+  cartão é um seletor nativo discreto, com "Sem responsável" e o time; escolher passa pelo mesmo
+  `useMoveCard` do movimento entre raias, com o estado de agora, então só grava o responsável, o
+  card mostra a pessoa nova na hora, os cartões travam e as colunas são relidas. Agrupado por
+  responsável, o card muda de raia. Quem tem o card mas saiu do time continua como opção do
+  seletor daquele card, para o nome não virar "Sem responsável" sem ninguém ter mexido.
 - **Concluir com task aberta.** Levar a um estado da categoria concluído um card com task aberta,
   arrastando ou pelo seletor, abre "Concluir MOM-12?" com "O card tem 2 tasks abertas, que serão
   concluídas." O card só sai do lugar no "Concluir"; "Voltar" e fechar o deixam onde estava. Sem
