@@ -48,7 +48,9 @@ export function BoardForm({
       />
       <p className="text-sm text-ink-muted">
         O board mostra os cards que casam com todos os critérios preenchidos; dentro de um critério,
-        basta casar com um dos valores marcados. Critério sem nada marcado não filtra.
+        basta casar com um dos valores marcados. Critério sem nada marcado não filtra. Marcar todos
+        os tipos, todas as prioridades ou todo o time também não filtra: o board mostra os cards sem
+        responsável e os de quem entrar no time depois.
       </p>
       <CheckboxGroupField
         label="Tipos de card"

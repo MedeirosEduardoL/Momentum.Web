@@ -184,6 +184,10 @@ conta.
   acontecer.
 - **Critério vazio não filtra.** Board criado sem marcar nada mostra todos os cards não
   arquivados do projeto.
+- **Marcar tudo também não filtra** (desde 2026-11-25). O Core grava vazio o critério que marca
+  todos os tipos, todas as prioridades ou todo o time, e devolve o board assim: reabrir "Editar
+  board" mostra esses critérios sem nada marcado. O formulário diz isso no texto de cima. Feature
+  e epic ficam como vieram.
 - **Vêm todos os estados, inclusive os vazios**: a tela não busca os estados à parte, e as opções
   do seletor do cartão saem das próprias colunas.
 - **Mudar o estado não tira o card do board**, porque o filtro não tem critério de estado. Ele só
