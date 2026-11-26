@@ -1,7 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 import type { DragEvent } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CardAssignee, CardMoveHandler, CardSummary } from "../types/card.types";
+import type {
+  CardAssignee,
+  CardMoveHandler,
+  CardReorderHandler,
+  CardSummary,
+} from "../types/card.types";
 import { useCardDrag } from "./use-card-drag";
 
 const card: CardSummary = {
@@ -168,5 +173,84 @@ describe("useCardDrag", () => {
 
     expect(result.current.draggedCardId).toBeNull();
     expect(onDrop).not.toHaveBeenCalled();
+  });
+});
+
+describe("useCardDrag reordenando na mesma coluna", () => {
+  const onReorder = vi.fn<CardReorderHandler>();
+  const second: CardSummary = { ...card, id: "card-2", identifier: "MOM-13" };
+  const third: CardSummary = { ...card, id: "card-3", identifier: "MOM-14" };
+  const cell = [card, second, third];
+
+  function tileEvent(clientY: number) {
+    const tile = document.createElement("li");
+    tile.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect;
+    const event = {
+      currentTarget: tile,
+      relatedTarget: null,
+      clientY,
+      preventDefault: vi.fn(),
+      dataTransfer: { effectAllowed: "none", dropEffect: "none", setData: vi.fn() },
+    };
+
+    return { event, asDragEvent: event as unknown as DragEvent<HTMLElement> };
+  }
+
+  function renderReorder() {
+    const { result } = renderHook(() => useCardDrag(onDrop, onReorder));
+    startDragging(result);
+
+    return result;
+  }
+
+  beforeEach(() => {
+    onReorder.mockClear();
+  });
+
+  it("marca a metade de baixo do cartão sobre o qual o card passa", () => {
+    const result = renderReorder();
+    const { event, asDragEvent } = tileEvent(80);
+
+    act(() => result.current.slotOf(third, cell, fresh).onDragOver(asDragEvent));
+
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    expect(result.current.slotOf(third, cell, fresh).dropSide).toBe("below");
+  });
+
+  it("solto na metade de baixo do último, põe o card no fim da coluna", () => {
+    const result = renderReorder();
+
+    act(() => result.current.slotOf(third, cell, fresh).onDrop(tileEvent(80).asDragEvent));
+
+    expect(onReorder).toHaveBeenCalledWith(card, { aboveCardId: "card-3", belowCardId: null });
+    expect(result.current.draggedCardId).toBeNull();
+  });
+
+  it("solto onde o card já está, não grava", () => {
+    const result = renderReorder();
+
+    act(() => result.current.slotOf(second, cell, fresh).onDrop(tileEvent(20).asDragEvent));
+
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it("sobre um cartão de outra coluna, deixa o arrasto para a coluna", () => {
+    const result = renderReorder();
+    const { event, asDragEvent } = tileEvent(80);
+
+    act(() => result.current.slotOf(third, cell, doing).onDragOver(asDragEvent));
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(result.current.slotOf(third, cell, doing).dropSide).toBeNull();
+  });
+
+  it("sem quem grave a ordem, não aceita o card sobre outro cartão", () => {
+    const result = renderDrag();
+    startDragging(result);
+    const { event, asDragEvent } = tileEvent(80);
+
+    act(() => result.current.slotOf(third, cell, fresh).onDragOver(asDragEvent));
+
+    expect(event.preventDefault).not.toHaveBeenCalled();
   });
 });

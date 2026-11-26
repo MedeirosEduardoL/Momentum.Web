@@ -5,6 +5,7 @@ import {
   addBoardMember,
   createBoard,
   deleteBoard,
+  placeBoardCard,
   removeBoardMember,
   setBoardVisibility,
   updateBoard,
@@ -66,6 +67,15 @@ export function useAddBoardMemberMutation() {
   return useMutation({
     mutationFn: addBoardMember,
     onSuccess: refreshBoards,
+    onError: refreshEverything,
+  });
+}
+
+export function usePlaceBoardCardMutation() {
+  const { refreshEverything } = useBoardRefresh();
+
+  return useMutation({
+    mutationFn: placeBoardCard,
     onError: refreshEverything,
   });
 }

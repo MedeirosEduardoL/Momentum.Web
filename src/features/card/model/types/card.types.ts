@@ -148,6 +148,21 @@ export type CardMove = CardPlace & {
 
 export type CardMoveHandler = (card: CardSummary, place: CardPlace) => void;
 
+export type CardNeighbors = {
+  aboveCardId: string | null;
+  belowCardId: string | null;
+};
+
+export type CardPlacement = CardNeighbors & {
+  cardId: string;
+};
+
+export type CardPlacer = (cardId: string, neighbors: CardNeighbors) => Promise<unknown>;
+
+export type CardReorderHandler = (card: CardSummary, neighbors: CardNeighbors) => void;
+
+export type CardDropSide = "above" | "below";
+
 export type SavedCardFilter = {
   cardTypes: CardType[];
   priorities: CardPriority[];

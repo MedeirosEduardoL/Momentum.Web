@@ -5,6 +5,7 @@ import {
   deleteBoard,
   listBoardColumns,
   listBoards,
+  placeBoardCard,
   updateBoard,
 } from "./board.service";
 
@@ -170,6 +171,24 @@ describe("deleteBoard", () => {
     await deleteBoard("board-1");
 
     expect(api.delete).toHaveBeenCalledWith("/api/v1/boards/board-1");
+  });
+});
+
+describe("placeBoardCard", () => {
+  it("põe o card entre os vizinhos, só neste board", async () => {
+    vi.mocked(api.put).mockResolvedValue({ data: null });
+
+    await placeBoardCard({
+      boardId: "board-1",
+      cardId: "card-1",
+      aboveCardId: null,
+      belowCardId: "card-2",
+    });
+
+    expect(api.put).toHaveBeenCalledWith("/api/v1/boards/board-1/card-positions/card-1", {
+      above_card_id: null,
+      below_card_id: "card-2",
+    });
   });
 });
 

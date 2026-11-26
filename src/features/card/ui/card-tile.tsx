@@ -4,7 +4,12 @@ import { SelectField, type SelectOption } from "@/shared/ui/select-field";
 import { useOutsidePress } from "@/shared/ui/use-outside-press";
 import { NO_ASSIGNEE, toChosenAssignee, withAssigneeOption } from "../model/lib/card-options";
 import { CARD_TYPE_EDGE_CLASSES } from "../model/lib/card-type-colors";
-import type { CardMoveHandler, CardSummary, CardTaskKind } from "../model/types/card.types";
+import type {
+  CardDropSide,
+  CardMoveHandler,
+  CardSummary,
+  CardTaskKind,
+} from "../model/types/card.types";
 import { CardAssigneeSelect } from "./card-assignee-select";
 import { CardIdentifier } from "./card-identifier";
 import { CardPriorityBadge } from "./card-priority-badge";
@@ -19,10 +24,21 @@ type CardTileProps = {
   assigneeOptions: SelectOption[];
   isLocked: boolean;
   isDragged: boolean;
+  dropSide?: CardDropSide | null;
   onDragStart: DragEventHandler<HTMLLIElement>;
   onDragEnd: DragEventHandler<HTMLLIElement>;
+  onDragOver?: DragEventHandler<HTMLLIElement>;
+  onDragLeave?: DragEventHandler<HTMLLIElement>;
+  onDrop?: DragEventHandler<HTMLLIElement>;
   onMove: CardMoveHandler;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
   onSubitemsChanged: () => void;
+};
+
+const DROP_SIDE_CLASSES: Record<CardDropSide, string> = {
+  above: "shadow-[0_-3px_0_0_var(--color-accent-text)]",
+  below: "shadow-[0_3px_0_0_var(--color-accent-text)]",
 };
 
 export function CardTile({
@@ -32,9 +48,15 @@ export function CardTile({
   assigneeOptions,
   isLocked,
   isDragged,
+  dropSide = null,
   onDragStart,
   onDragEnd,
+  onDragOver,
+  onDragLeave,
+  onDrop,
   onMove,
+  onMoveUp,
+  onMoveDown,
   onSubitemsChanged,
 }: CardTileProps) {
   const [openKind, setOpenKind] = useState<CardTaskKind | null>(null);
@@ -77,18 +99,27 @@ export function CardTile({
       draggable={!isLocked && openKind === null}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
       className={cn(
         "glass flex flex-col gap-2 rounded-md border border-l-[3px] border-glass-line p-3 transition duration-150 ease-out hover:bg-surface",
         CARD_TYPE_EDGE_CLASSES[card.type],
         !isLocked && openKind === null && "cursor-grab",
-        isDragged && "opacity-50"
+        isDragged && "opacity-50",
+        dropSide && DROP_SIDE_CLASSES[dropSide]
       )}
     >
       <div className="flex items-center justify-between gap-2">
         <CardIdentifier card={card} hasTypeMark={false} />
         <div className="-my-1 -mr-1 flex items-center gap-1">
           <CardPriorityBadge priority={card.priority} />
-          <CardTileActions card={card} onAddSubitem={addSubitem} />
+          <CardTileActions
+            card={card}
+            onAddSubitem={addSubitem}
+            onMoveUp={onMoveUp}
+            onMoveDown={onMoveDown}
+          />
         </div>
       </div>
       <span className="font-medium break-words">{titleLink}</span>

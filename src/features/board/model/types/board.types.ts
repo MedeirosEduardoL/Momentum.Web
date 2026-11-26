@@ -1,4 +1,10 @@
-import type { CardPriority, CardStateColumn, CardType } from "@/features/card";
+import type {
+  CardNeighbors,
+  CardPlacer,
+  CardPriority,
+  CardStateColumn,
+  CardType,
+} from "@/features/card";
 import type { EpicSummary, FeatureSummary } from "@/features/feature";
 import type { ProjectMember } from "@/features/project";
 
@@ -71,6 +77,12 @@ export type BoardColumns = {
   columns: CardStateColumn[];
   savedFilter: BoardFilter;
   reload: () => Promise<CardStateColumn[] | undefined>;
+  placeCard: CardPlacer;
+};
+
+export type BoardCardPlacement = CardNeighbors & {
+  boardId: string;
+  cardId: string;
 };
 
 export type BoardFilterOptions = {

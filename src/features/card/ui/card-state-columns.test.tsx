@@ -10,6 +10,7 @@ import type {
   Card,
   CardAssignee,
   CardAssigneeFilter,
+  CardPlacer,
   CardState,
   CardStateColumn,
   CardSummary,
@@ -381,6 +382,86 @@ describe("CardStateColumns — trocar o responsável pelo nome no cartão", () =
     expect(
       within(tile("Card 14")).getByRole("combobox", { name: "Responsável de MOM-14" })
     ).toBeDisabled();
+  });
+});
+
+describe("CardStateColumns — reordenar o cartão na coluna", () => {
+  const onPlace = vi.fn<CardPlacer>();
+
+  function renderReordering() {
+    render(
+      <CardStateColumns
+        projectId="project-1"
+        columns={columns}
+        isGroupedByAssignee={false}
+        assigneeFilter={{}}
+        savedFilter={NOTHING_SAVED}
+        reload={reload}
+        onPlace={onPlace}
+        onOpenCard={onOpenCard}
+        renderCardLink={shownCard => <a href={`/cards/${shownCard.id}`}>{shownCard.title}</a>}
+        renderStateCardsLink={state => <a href={`/cards?estado=${state.id}`}>Ver na lista</a>}
+      />,
+      { wrapper: createQueryWrapper().wrapper }
+    );
+
+    return userEvent.setup();
+  }
+
+  async function openActions(user: ReturnType<typeof userEvent.setup>, identifier: string) {
+    await user.click(screen.getByRole("button", { name: `Ações de ${identifier}` }));
+
+    return screen.getAllByRole("menuitem").map(item => item.textContent);
+  }
+
+  beforeEach(() => {
+    onPlace.mockReset().mockResolvedValue(undefined);
+  });
+
+  it("sobe o card pelo menu, mostra-o no lugar novo e relê as colunas", async () => {
+    onPlace.mockReturnValue(neverSettles());
+    const user = renderReordering();
+
+    await openActions(user, "MOM-13");
+    await user.click(screen.getByRole("menuitem", { name: "Mover para cima" }));
+
+    expect(onPlace).toHaveBeenCalledWith("card-13", { aboveCardId: null, belowCardId: "card-12" });
+    expect(
+      within(zone("Novo"))
+        .getAllByRole("link")
+        .map(link => link.textContent)
+    ).toEqual(["Card 13", "Card 12"]);
+    expect(
+      within(tile("Card 14")).getByRole("combobox", { name: "Estado de MOM-14" })
+    ).toBeDisabled();
+  });
+
+  it("desce o card pelo menu e relê as colunas depois de gravar", async () => {
+    const user = renderReordering();
+
+    await openActions(user, "MOM-12");
+    await user.click(screen.getByRole("menuitem", { name: "Mover para baixo" }));
+
+    expect(onPlace).toHaveBeenCalledWith("card-12", { aboveCardId: "card-13", belowCardId: null });
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
+
+  it("não oferece subir o primeiro da coluna nem descer o último", async () => {
+    const user = renderReordering();
+
+    expect(await openActions(user, "MOM-12")).not.toContain("Mover para cima");
+    await user.keyboard("{Escape}");
+    expect(await openActions(user, "MOM-14")).not.toContain("Mover para baixo");
+  });
+
+  it("sem quem grave a ordem, o menu não oferece mover", async () => {
+    const user = renderColumns();
+
+    expect(await openActions(user, "MOM-13")).toEqual([
+      "Adicionar task",
+      "Adicionar bug",
+      "Adicionar impedimento",
+    ]);
   });
 });
 

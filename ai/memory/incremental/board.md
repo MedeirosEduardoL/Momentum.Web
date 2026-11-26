@@ -46,8 +46,15 @@ conta.
   entrega no `renderColumns` o filtro salvo inteiro (`savedFilter`, o `filter` do board) e a
   releitura (`reload`), que devolve as colunas relidas, ou nada quando a releitura falha; a
   página repassa os dois ao `CardStateColumns` e dá o `onOpenCard`, que navega para o card.
-- A divisão, numa frase: o board decide quais cards aparecem; a feature de card os mostra, os cria
-  e os move.
+- **Reordenar na coluna é do board** (2026-11-26): `PUT /api/v1/boards/{boardId}/card-positions/{cardId}`
+  (`placeBoardCard`, `usePlaceBoardCardMutation`, `usePlaceBoardCard`), porque a ordem é de cada
+  board no Core. O `BoardColumnsContent` entrega `placeCard` no `renderColumns`, a página o passa
+  ao `CardStateColumns` como `onPlace`, e a feature `card` só o chama: `useReorderCard` grava, relê
+  as colunas e mostra o card no lugar novo enquanto isso (`placeCard` de `card-order.ts`). Os
+  vizinhos saem da célula (`stepNeighbors` no menu do cartão, `dropNeighbors` no arrasto, pela
+  metade do cartão em que se solta). Sem `onPlace`, o cartão não oferece reordenar.
+- A divisão, numa frase: o board decide quais cards aparecem e em que ordem; a feature de card os
+  mostra, os cria e os move.
 - `board` lê de `card` os tipos, os adaptadores do contrato (`toCardState`, `toCardSummary`: a
   coluna traz o mesmo resumo de card da lista), as listas e opções de tipo e de prioridade, e
   `toAssigneeOptions` e `toFeatureOptions`. Lê de `feature` as listas de features e de epics, e de
@@ -324,7 +331,9 @@ conta.
 - **Em teste, o `mutationFn` recebe um segundo argumento** do TanStack Query: confira
   `mock.calls[0][0]`, não `toHaveBeenCalledWith`.
 - **Em teste de arrastar no jsdom**, passe um `dataTransfer` falso em `fireEvent.dragStart`,
-  `dragOver` e `drop`: o jsdom não tem `DataTransfer`.
+  `dragOver` e `drop`: o jsdom não tem `DataTransfer`. Para soltar sobre um cartão, dê também
+  `clientY` e um `getBoundingClientRect` falso ao cartão: o jsdom devolve tudo zero, e a metade em
+  que se soltou sai dessas medidas.
 - **Em teste das raias, o time chega depois das colunas**: a primeira renderização tem só as
   raias de quem tem card. Para conferir o que o filtro faz com as raias do time, espere a raia de
   alguém sem card aparecer e só então troque o filtro (`rerender`), ou o teste passa antes de o
@@ -346,4 +355,5 @@ conta.
 - Resumo do filtro do board na tela, para quem não administra.
 - Acesso por board que esconda também os cards (ADR 0007 do Core: não é objetivo).
 - Raia por outro critério (feature, prioridade).
-- Paginação da coluna e ordem manual dos cards: não existem no Core.
+- Paginação da coluna: não existe no Core.
+- Soltar o cartão no vão vazio abaixo do último cartão da coluna.

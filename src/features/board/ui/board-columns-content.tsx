@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Notice } from "@/shared/ui/notice";
 import { QueryContent } from "@/shared/ui/query-content";
 import { useListBoardColumns } from "../api/board.queries";
+import { usePlaceBoardCard } from "../model/hooks/use-place-board-card";
 import type { BoardColumns, BoardColumnsQuery, BoardFilter } from "../model/types/board.types";
 
 type BoardColumnsContentProps = {
@@ -26,6 +27,7 @@ export function BoardColumnsContent({
   renderColumns,
 }: BoardColumnsContentProps) {
   const columns = useListBoardColumns(query);
+  const placeCard = usePlaceBoardCard(query.boardId);
 
   async function reload() {
     const reloaded = await columns.refetch();
@@ -44,7 +46,7 @@ export function BoardColumnsContent({
           {columnList.every(column => column.totalCount === 0) && (
             <Notice>{describeEmptyBoard(query)}</Notice>
           )}
-          {renderColumns({ columns: columnList, savedFilter, reload })}
+          {renderColumns({ columns: columnList, savedFilter, reload, placeCard })}
         </>
       )}
     </QueryContent>

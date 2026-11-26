@@ -19,6 +19,8 @@ export type { CardExtensions } from "./model/contexts/card-extensions-context";
 export type {
   Card,
   CardListFilters,
+  CardNeighbors,
+  CardPlacer,
   CardPriority,
   CardState,
   CardStateColumn,

@@ -84,7 +84,7 @@ export function ProjectBoardPage({
         renderColumnsEditor={project => (
           <CardStateSettings projectId={project.id} projectName={project.name} canAdminister />
         )}
-        renderColumns={({ columns, savedFilter, reload }) => (
+        renderColumns={({ columns, savedFilter, reload, placeCard }) => (
           <CardStateColumns
             projectId={projectId}
             columns={columns}
@@ -92,6 +92,7 @@ export function ProjectBoardPage({
             assigneeFilter={{ assigneeId: view.assigneeId, isUnassigned: view.isUnassigned }}
             savedFilter={savedFilter}
             reload={reload}
+            onPlace={placeCard}
             onOpenCard={card => onOpenCardChange(card.id)}
             renderCardLink={renderCardOpening}
             renderStateCardsLink={state => (

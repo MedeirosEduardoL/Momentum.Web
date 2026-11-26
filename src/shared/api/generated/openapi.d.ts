@@ -830,6 +830,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/boards/{boardId}/card-positions/{cardId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Põe um card entre o card de cima e o de baixo da coluna dele; a ordem vale só neste board. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    boardId: string;
+                    cardId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PlaceBoardCardRequestDto"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/card-briefs": {
         parameters: {
             query?: never;
@@ -3428,6 +3469,12 @@ export interface components {
             total_count: number;
             /** Format: int32 */
             total_pages?: number;
+        };
+        PlaceBoardCardRequestDto: {
+            /** Format: uuid */
+            above_card_id?: null | string;
+            /** Format: uuid */
+            below_card_id?: null | string;
         };
         ProjectMemberResponseDto: {
             /** Format: uuid */

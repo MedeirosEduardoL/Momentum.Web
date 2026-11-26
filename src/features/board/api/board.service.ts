@@ -4,6 +4,7 @@ import { fillPath } from "@/shared/api/fill-path";
 import type { components, paths } from "@/shared/api/generated/openapi";
 import type {
   Board,
+  BoardCardPlacement,
   BoardColumnsQuery,
   BoardFilter,
   BoardMember,
@@ -123,6 +124,23 @@ export async function addBoardMember(change: BoardMemberChange): Promise<void> {
 
 export async function removeBoardMember(change: BoardMemberChange): Promise<void> {
   await api.delete(boardMemberPath(change));
+}
+
+export async function placeBoardCard({
+  boardId,
+  cardId,
+  aboveCardId,
+  belowCardId,
+}: BoardCardPlacement): Promise<void> {
+  const payload: Schemas["PlaceBoardCardRequestDto"] = {
+    above_card_id: aboveCardId,
+    below_card_id: belowCardId,
+  };
+
+  await api.put(
+    fillPath("/api/v1/boards/{boardId}/card-positions/{cardId}", { boardId, cardId }),
+    payload
+  );
 }
 
 export async function listBoardColumns({

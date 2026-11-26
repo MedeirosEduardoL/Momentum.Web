@@ -3,8 +3,12 @@ id: telas-de-board
 titulo: O board escolhe quais cards aparecem, a feature de card os cria na primeira coluna e os move entre colunas e raias, e a tela relê as colunas depois de todo movimento e de todo card novo
 status: ativo
 criado: 2026-10-13
-atualizado: 2026-11-25
+atualizado: 2026-11-26
 touches:
+  - src/features/card/model/lib/card-order.ts
+  - src/features/card/model/hooks/use-reorder-card.ts
+  - src/features/board/model/hooks/use-place-board-card.ts
+  - src/features/board/ui/board-columns-content.tsx
   - src/features/card/ui/card-tile.tsx
   - src/features/card/ui/card-assignee-select.tsx
   - src/features/card/ui/card-tile-subitem-buttons.tsx
@@ -100,6 +104,14 @@ simbolos:
   - CardAssigneeSelect
   - withAssigneeOption
   - toChosenAssignee
+  - useReorderCard
+  - placeCard
+  - stepNeighbors
+  - dropNeighbors
+  - changesOrder
+  - CardPlacer
+  - usePlaceBoardCard
+  - placeBoardCard
 relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organizacao, guard-de-rota, carga-inicial]
 ---
 
@@ -123,6 +135,8 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   escolhidas) e conferir, dar e tirar o acesso, pelo menu de três pontos do board.
 - Mostra o board em quatro visões (ADR 0009 do Core): as colunas, a lista de cards, as features e
   os epics, escolhidas na barra ("Visão" e "Ver como lista"/"Ver como board").
+- Deixa pôr os cards de uma coluna na ordem que o time quiser, em cada board, arrastando o cartão
+  entre os outros ou pelo menu de três pontos ("Mover para cima", "Mover para baixo").
 
 ## POR_QUE_EXISTE
 
@@ -218,6 +232,14 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   formulário). A tela relê as colunas e procura o card nelas: se ele não voltou, o aviso diz que
   foi criado mas não casa com o filtro deste board, em vez de deixar a pessoa procurando. O aviso
   leva uma ação que abre o card, e não um link, porque o `Toaster` fica fora do roteador.
+- Reordenar na coluna (pedido do usuário em 2026-11-26, passo 11.19) grava pela rota de board
+  (`PUT /api/v1/boards/{boardId}/card-positions/{cardId}`, ordem própria de cada board no Core),
+  então a ação mora na feature `board` (`usePlaceBoardCard`). Ela chega ao `CardStateColumns` como
+  `reload` chega: no `renderColumns` (`placeCard`), e a página a entrega como `onPlace`. A feature
+  `card` desenha o arrasto e o menu sem importar de `board`, e mostra o card no lugar novo por
+  derivação (`placeCard` sobre as colunas lidas), como faz com o movimento entre colunas. Os
+  vizinhos são os da célula em que o cartão está (a coluna, ou a coluna dentro da raia), porque é
+  o que a pessoa vê. O menu é o caminho por teclado, que o arrasto nativo não tem.
 
 ## INVARIANTES
 
@@ -228,8 +250,8 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 - INV-2: `src/features/card` não importa de `@/features/board`.
 - INV-3: Depois de todo movimento, com sucesso ou com erro, `useMoveCard` chama `onMoved` (a
   releitura das colunas) e só depois esquece o movimento pendente.
-- INV-4: Enquanto um movimento corre, nenhum outro começa: os cartões deixam de ser arrastáveis e
-  os seletores de estado ficam travados.
+- INV-4: Enquanto um movimento ou uma reordenação corre, nenhum outro começa: os cartões deixam de
+  ser arrastáveis, os seletores de estado ficam travados e o menu do cartão não oferece mover.
 - INV-5: No erro, a tela volta ao que o Core gravou e nenhuma gravação é repetida sozinha: se o
   estado é recusado, o responsável não é tentado; no 409 `CardChangedMeanwhile` a tela pede para
   mover de novo.
@@ -307,6 +329,8 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 - INV-32: Todo cartão tem, no topo, o menu de três pontos (`CardTileActions`, "Ações de
   <identificador>") com "Adicionar task", "Adicionar bug" e "Adicionar impedimento", tenha o card
   subitem do tipo ou não; escolher abre a lista daquele tipo no cartão com o campo de criar focado.
+  Quando o board entrega `onPlace`, o menu traz também "Mover para cima", menos no primeiro cartão
+  da célula, e "Mover para baixo", menos no último.
 - INV-33: O título do cartão é um link para o mesmo board com o `card` na URL, e o card aberto é o
   `OpenedCardDialog` (`widgets/`), nunca outra tela. Fechar a modal tira o `card` da URL e relê
   as colunas (`useRefreshBoardColumns`).
@@ -334,6 +358,14 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 - INV-42: O responsável do card ou do subitem que não está no time carregado continua como opção
   do próprio seletor (`withAssigneeOption`): o seletor nunca mostra "Sem responsável" para um
   card que tem responsável.
+- INV-43: A ordem da coluna só é gravada pelo `onPlace` que a página recebe do board
+  (`placeCard`, de `usePlaceBoardCard`), com o card e os vizinhos de cima e de baixo depois de
+  mover, tirados da célula; `src/features/card` não chama `/api/v1/boards`. Depois de gravar, com
+  sucesso ou com erro, `useReorderCard` relê as colunas e só então esquece a posição pendente; a
+  mutation de board só invalida o cache no erro (INV-12).
+- INV-44: Soltar o cartão sobre outro da mesma célula o põe acima ou abaixo dele, pela metade do
+  cartão em que foi solto, com a linha de destaque nesse lado; sobre cartão de outra célula vale o
+  movimento de coluna ou de raia (INV-18), e soltar onde já está não chama a API.
 
 ## LIMITACOES
 
@@ -347,13 +379,17 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   embora ele veja todo board.
 - Abrir os subitens de um card lê a lista dele toda (`GET /api/v1/cards/{cardId}/tasks`), e o
   cartão filtra o tipo; um card com muitos subitens lê todos para mostrar um tipo.
-- Coluna com mais de 100 cards mostra só os 100 mais novos, porque o Core não pagina a coluna. O
-  link do aviso leva à lista do mesmo board, filtrada pelo estado, que pagina.
+- Coluna com mais de 100 cards mostra só os 100 primeiros da ordem do board, porque o Core não
+  pagina a coluna. O link do aviso leva à lista do mesmo board, filtrada pelo estado, que pagina e
+  não segue a ordem manual.
 - Projeto sem board não mostra cards em lista nenhuma: a lista é uma visão do board.
 - Com coluna cortada, as raias por responsável e a contagem de cada raia só consideram os cards
   que vieram.
-- O card movido aparece no topo da coluna nova até as colunas voltarem; depois vai para a posição
-  que o Core der.
+- O card movido aparece no topo da coluna nova, onde o Core também o põe; se ele já tinha uma
+  posição naquela coluna, ela não volta.
+- Agrupado por responsável, a reordenação usa os vizinhos da raia: na visão sem agrupar, cards de
+  outras pessoas podem ficar entre eles.
+- Não há como soltar o cartão no vão vazio abaixo do último: solta-se na metade de baixo dele.
 - Enquanto o time carrega, ou se a consulta dele falha, só há raia para quem tem card na tela e a
   de "Sem responsável"; o seletor "Responsável", que lê o mesmo time, avisa a falha.
 - O filtro salvo do board não limita as raias: num board que filtra responsáveis, soltar o card
@@ -364,7 +400,7 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 - A contagem de tasks abertas da confirmação é a do resumo lido: task criada ou concluída por
   outra pessoa depois da leitura não entra na conta, e o Core fecha as que houver.
 - Arrastar não funciona por teclado e, em toque, depende do navegador; o caminho garantido é o
-  seletor do cartão.
+  seletor do cartão para mudar de coluna e o menu de três pontos para reordenar.
 - O seletor de responsável é o nativo do navegador: mostra só os nomes, sem avatar nem busca, e um
   time grande vira uma lista longa.
 - O papel é o do cache: quem perde a administração do projeto continua vendo criar, editar e
@@ -396,7 +432,7 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 
 ## NAO_OBJETIVOS
 
-- Ordem manual dos cards na coluna e paginação da coluna: o Core não oferece.
+- Paginação da coluna: o Core não oferece.
 - Criar card com todos os campos a partir do board: é a tela de card novo.
 - Confirmar outras mudanças de estado: só concluir com task aberta pergunta.
 - Colunas próprias por board, ou administração dos estados do projeto.
@@ -473,6 +509,12 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   `use-create-card.ts` e `use-quick-create-card.ts` (INV-24).
 - `npx vitest run src/features/card/model/lib/card-form-values.test.ts`, nos testes de
   `toQuickCardDefaults` (INV-25).
+- `npx vitest run src/features/card/model/lib/card-order.test.ts
+  src/features/card/model/hooks/use-reorder-card.test.ts
+  src/features/card/model/hooks/use-card-drag.test.ts src/features/board/api/board.service.test.ts`
+  e `src/features/card/ui/card-state-columns.test.tsx`, em "reordenar o cartão na coluna"
+  (INV-4, INV-32, INV-43, INV-44); `rg -n "api/v1/boards" src/features/card --glob '!**/*.test.*'`
+  não devolve nada (INV-43).
 - `npx vitest run src/features/card/model/hooks/use-quick-create-card.test.ts
   src/features/card/ui/card-state-columns.test.tsx`, nos testes do card novo; `rg -n
   "containsCard" src/features/card/model/hooks/use-quick-create-card.ts` mostra a procura nas
