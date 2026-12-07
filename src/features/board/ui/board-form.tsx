@@ -1,6 +1,7 @@
 import type { FormEventHandler } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import {
+  CARD_ORIGIN_OPTIONS,
   CARD_PRIORITY_OPTIONS,
   CARD_TYPE_OPTIONS,
   toAssigneeOptions,
@@ -49,8 +50,8 @@ export function BoardForm({
       <p className="text-sm text-ink-muted">
         O board mostra os cards que casam com todos os critérios preenchidos; dentro de um critério,
         basta casar com um dos valores marcados. Critério sem nada marcado não filtra. Marcar todos
-        os tipos, todas as prioridades ou todo o time também não filtra: o board mostra os cards sem
-        responsável e os de quem entrar no time depois.
+        os tipos, todas as prioridades, as duas origens ou todo o time também não filtra: o board
+        mostra os cards sem responsável e os de quem entrar no time depois.
       </p>
       <CheckboxGroupField
         label="Tipos de card"
@@ -63,6 +64,12 @@ export function BoardForm({
         options={CARD_PRIORITY_OPTIONS}
         error={errors.priorities?.message}
         {...form.register("priorities")}
+      />
+      <CheckboxGroupField
+        label="Origem"
+        options={CARD_ORIGIN_OPTIONS}
+        error={errors.cardOrigins?.message}
+        {...form.register("cardOrigins")}
       />
       <CheckboxGroupField
         label="Responsáveis"

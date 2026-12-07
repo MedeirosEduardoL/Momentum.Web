@@ -36,6 +36,10 @@ const ProjectStatesPage = lazyRouteComponent(() =>
   import("@/pages/organization").then(module => ({ default: module.ProjectStatesPage }))
 );
 
+const ProjectAddonsPage = lazyRouteComponent(() =>
+  import("@/pages/organization").then(module => ({ default: module.ProjectAddonsPage }))
+);
+
 function FirstAccessRoute() {
   const markPending = useFirstBoardStore(state => state.markPending);
 
@@ -74,6 +78,12 @@ function ProjectStatesRoute() {
   const { projectId } = useParams({ from: "/member/organizacao/projetos/$projectId/estados" });
 
   return <ProjectStatesPage projectId={projectId} />;
+}
+
+function ProjectAddonsRoute() {
+  const { projectId } = useParams({ from: "/member/organizacao/projetos/$projectId/addons" });
+
+  return <ProjectAddonsPage projectId={projectId} />;
 }
 
 export function createOrganizationRoutes<
@@ -128,6 +138,12 @@ export function createOrganizationRoutes<
     component: withPagePreload(ProjectStatesRoute, ProjectStatesPage),
   });
 
+  const projectAddonsRoute = createRoute({
+    getParentRoute: () => organizationSettingsRoute,
+    path: "/projetos/$projectId/addons",
+    component: withPagePreload(ProjectAddonsRoute, ProjectAddonsPage),
+  });
+
   return {
     firstAccessRoute,
     organizationSettingsRoute: organizationSettingsRoute.addChildren([
@@ -137,6 +153,7 @@ export function createOrganizationRoutes<
       organizationProjectsRoute,
       projectTeamRoute,
       projectStatesRoute,
+      projectAddonsRoute,
     ]),
   };
 }

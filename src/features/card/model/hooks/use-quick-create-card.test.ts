@@ -49,6 +49,7 @@ const createdCard: Card = {
     severity: null,
     location: "",
   },
+  supportTicket: null,
   createdAt: "2026-10-20T12:00:00Z",
 };
 

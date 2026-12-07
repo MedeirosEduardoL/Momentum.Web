@@ -1,5 +1,6 @@
 import type {
   CardNeighbors,
+  CardOrigin,
   CardPlacer,
   CardPriority,
   CardStateColumn,
@@ -14,6 +15,7 @@ export type BoardFilter = {
   assigneeIds: string[];
   featureIds: string[];
   epicIds: string[];
+  cardOrigins: CardOrigin[];
 };
 
 export type BoardDefinition = {

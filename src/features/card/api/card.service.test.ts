@@ -68,6 +68,7 @@ const cardDto = {
   spike: null,
   issue: null,
   tech_debt: null,
+  support_ticket: null,
   created_at: "2026-10-12T09:00:00Z",
 };
 
@@ -75,6 +76,7 @@ const card = {
   ...summary,
   description: "Como P.O, quero filtrar a lista.",
   fields: { type: "user_story", acceptanceCriteria: ["Mostra só os cards da pessoa"] },
+  supportTicket: null,
   createdAt: "2026-10-12T09:00:00Z",
 };
 
@@ -230,6 +232,19 @@ describe("getCard", () => {
     vi.mocked(api.get).mockResolvedValue({ data: { ...cardDto, assignee: null } });
 
     await expect(getCard("card-1")).resolves.toMatchObject({ assignee: null });
+  });
+
+  it("traz o chamado de onde o card veio, com o número e o endereço", async () => {
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        ...cardDto,
+        support_ticket: { number: "456789", url: "https://suporte.exemplo.test/456789" },
+      },
+    });
+
+    await expect(getCard("card-1")).resolves.toMatchObject({
+      supportTicket: { number: "456789", url: "https://suporte.exemplo.test/456789" },
+    });
   });
 
   it.each([

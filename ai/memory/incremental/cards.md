@@ -87,7 +87,10 @@ os formulários de criar e editar, com os campos de cada tipo. O contrato da API
   (`CardWorkItem`): Detalhes, Relações (com a contagem), Anexos, Entrevista com IA e Briefing. Em
   Detalhes, em tela larga, são duas colunas: à esquerda descrição, campos do tipo e subitens; à
   direita, no painel "Detalhes do card", as propriedades (estado, prioridade, responsável,
-  progresso, datas e arquivar, uma embaixo da outra) e a feature. No celular, o painel vem antes
+  progresso, datas, o chamado de origem e arquivar, uma embaixo da outra) e a feature. O card
+  criado pelo addon do Megabrain (`supportTicket` preenchido) mostra a linha "Chamado" com o
+  número; o número só é link, em outra aba, quando a URL do Movidesk é `https:`
+  (`ExternalTextLink`). No celular, o painel vem antes
   do conteúdo, como na ordem de leitura.
 - **Card em modal.** `CardDialog`, pelo `OpenedCardDialog` de `widgets/`: o identificador em cima
   do título, o estado, o responsável e a prioridade embaixo, e à direita "Editar" (troca Detalhes

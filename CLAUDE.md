@@ -3,20 +3,21 @@
 Frontend React do Momentum, gerenciador de trabalho no estilo do Azure DevOps: cards tipados (user
 story, spike, issue, dívida técnica), features, tasks, responsáveis, relações e board. Sobre isso,
 a entrevista da IA com o P.O sobre o card e os arquivos `.md` gerados para o desenvolvedor; os
-chamados de cada pessoa virão, no futuro, pela integração com o Megabrain. Consome a API do Momentum.Core,
+chamados abertos do time chegam pelo addon do Megabrain e viram issues. Consome a API do Momentum.Core,
 repositório irmão em `../Momentum.Core`, pelo contrato `openapi.json` gerado lá.
 
-**Estado (2026-10-22): Fase 3, as telas das Fases 4 a 8 e o beta (Fase 11) entregues no Web.**
+**Estado (2026-12-07): Fase 3, as telas das Fases 4 a 8, o beta (Fase 11) e o addon do Megabrain (Fase 9) entregues no Web.**
 Existem as telas de cadastro, confirmação de e-mail, login, troca de senha, primeiro acesso,
 aceite de convite, a lista de projetos, a área da organização (membros, convites, projetos, o
-time e os estados de cada projeto), os boards do projeto como tela principal e único hub (colunas
+time, os estados e os addons de cada projeto), os boards do projeto como tela principal e único hub (colunas
 por estado, arrastar entre colunas e raias, menu de três pontos no cartão, acesso por board e as
 visões de lista de cards, features e epics), o card aberto em modal com guias (detalhes, relações,
 anexos, entrevista com IA e briefing), os formulários de card, as telas de feature e de epic e os
-anexos de card, subitem, feature e epic, com
+anexos de card, subitem, feature e epic, a tela dos chamados do Megabrain (o atalho na navegação
+para quem administra o projeto, entrar no Megabrain, atualizar e criar cards no board "Movidesk -
+Megabrain"), com
 sessão e guard de rota, no layout com a paleta do Megabrain, o acabamento do Linear e do YouTrack
-e o comportamento do Azure DevOps (`DESIGN.md`), tema claro e escuro; os chamados e a análise de
-código ainda não. As regras descrevem a
+e o comportamento do Azure DevOps (`DESIGN.md`), tema claro e escuro; a análise de código ainda não. As regras descrevem a
 arquitetura-alvo; o código nasce pelas fases do roadmap do produto. Comando que depende de arquivo ainda inexistente falha — confira em que passo ele
 nasce antes de concluir que algo quebrou.
 

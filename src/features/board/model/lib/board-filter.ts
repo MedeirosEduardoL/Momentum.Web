@@ -6,6 +6,7 @@ export const NO_FILTER: BoardFilter = {
   assigneeIds: [],
   featureIds: [],
   epicIds: [],
+  cardOrigins: [],
 };
 
 function keepExisting(ids: string[], existingIds: string[]) {

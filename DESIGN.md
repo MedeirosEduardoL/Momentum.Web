@@ -28,13 +28,18 @@ com o inventário em `.claude/rules/shared-ui.md`.
   organização sai do caminho.
 - **Navegação lateral** (`app/layouts/side-nav.tsx`), presa à borda: Projetos; o projeto atual com
   Boards, o único hub, porque a lista de cards, as features e os epics são visões do board (ADR
-  0009 do Core); no pé, o selo da versão, Configurações do projeto e Organização. Recolhida, mostra
+  0009 do Core), e logo depois um botão por addon habilitado no projeto, só para quem o
+  administra (hoje, "Megabrain", com o ícone `BrainCircuit`, para a tela dos chamados); no pé, o selo da versão, Configurações do projeto e Organização. Recolhida, mostra
   só os ícones; abaixo de `lg`, fica sempre recolhida. O projeto atual vem da rota ou, nas telas de
   card, feature e epic, do que a tela informa (`ValueReporter`). Os ícones e a chave do projeto
   ficam numa coluna de 32 px centrada em 24 px da borda, a mesma do botão de recolher da barra
   superior, aberta ou recolhida: recolher só corta os rótulos (`overflow-hidden`, sem quebrar
   linha), e nada muda de lugar na transição. Recolhido, cada item é um quadrado com `title`.
-- **Telas de trabalho** (board, lista de cards, hierarquia, detalhe do card) usam a largura toda da
+- **Configurações do projeto**, na área da organização: cada projeto da lista leva às abas
+  "Time", "Estados" e "Addons" (essas duas, só para quem administra o projeto). Em "Addons", cada
+  addon é um item de lista em `panel`: ícone, nome, o selo "Habilitado", a frase do que ele faz e
+  "Habilitar" ou "Desabilitar", que pede confirmação.
+- **Telas de trabalho** (board, lista de cards, hierarquia, detalhe do card, chamados do Megabrain) usam a largura toda da
   área de conteúdo (`Screen` com `isWide`); formulários e telas de texto (feature, epic) ficam na
   largura de leitura. Os hubs que a navegação lateral alcança não têm link "Voltar"; o detalhe e os
   formulários têm.

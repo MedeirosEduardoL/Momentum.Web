@@ -8,6 +8,7 @@ const validValues: BoardFormValues = {
   assigneeIds: ["user-1"],
   featureIds: ["feature-1"],
   epicIds: ["epic-1"],
+  cardOrigins: ["support_ticket"],
 };
 
 const MAX_VALUES = 50;
@@ -23,7 +24,7 @@ function messageOf(values: unknown) {
 }
 
 describe("boardSchema", () => {
-  it("aceita o nome com os cinco critérios", () => {
+  it("aceita o nome com os seis critérios", () => {
     expect(boardSchema.parse(validValues)).toEqual(validValues);
   });
 
@@ -35,6 +36,7 @@ describe("boardSchema", () => {
       assigneeIds: [],
       featureIds: [],
       epicIds: [],
+      cardOrigins: [],
     };
 
     expect(boardSchema.parse(unfiltered)).toEqual(unfiltered);
@@ -57,9 +59,10 @@ describe("boardSchema", () => {
     );
   });
 
-  it("recusa tipo de card e prioridade que não são do contrato", () => {
+  it("recusa tipo de card, prioridade e origem que não são do contrato", () => {
     expect(messageOf({ ...validValues, cardTypes: ["bug"] })).not.toBeNull();
     expect(messageOf({ ...validValues, priorities: ["critical"] })).not.toBeNull();
+    expect(messageOf({ ...validValues, cardOrigins: ["movidesk"] })).not.toBeNull();
   });
 
   it.each([

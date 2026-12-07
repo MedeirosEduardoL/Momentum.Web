@@ -23,6 +23,7 @@ const boardDto = {
     assignee_ids: ["user-1"],
     feature_ids: ["feature-1"],
     epic_ids: ["epic-1"],
+    card_origins: ["support_ticket"],
   },
   created_at: "2026-10-12T09:00:00Z",
   updated_at: "2026-10-13T12:00:00Z",
@@ -34,6 +35,7 @@ const filter = {
   assigneeIds: ["user-1"],
   featureIds: ["feature-1"],
   epicIds: ["epic-1"],
+  cardOrigins: ["support_ticket" as const],
 };
 
 const board = { id: "board-1", projectId: "project-1", name: "Issues urgentes", filter };
@@ -128,7 +130,7 @@ describe("listBoards", () => {
 });
 
 describe("createBoard", () => {
-  it("cria o board no projeto, com o nome e os cinco critérios do filtro", async () => {
+  it("cria o board no projeto, com o nome e os seis critérios do filtro", async () => {
     await expect(
       createBoard({ projectId: "project-1", name: "Issues urgentes", filter })
     ).resolves.toEqual(board);
@@ -144,11 +146,25 @@ describe("createBoard", () => {
     await createBoard({
       projectId: "project-1",
       name: "Todos os cards",
-      filter: { cardTypes: [], priorities: [], assigneeIds: [], featureIds: [], epicIds: [] },
+      filter: {
+        cardTypes: [],
+        priorities: [],
+        assigneeIds: [],
+        featureIds: [],
+        epicIds: [],
+        cardOrigins: [],
+      },
     });
 
     expect(vi.mocked(api.post).mock.calls[0][1]).toMatchObject({
-      filter: { card_types: [], priorities: [], assignee_ids: [], feature_ids: [], epic_ids: [] },
+      filter: {
+        card_types: [],
+        priorities: [],
+        assignee_ids: [],
+        feature_ids: [],
+        epic_ids: [],
+        card_origins: [],
+      },
     });
   });
 });

@@ -23,6 +23,7 @@ const NO_CRITERIA = {
   assignee_ids: [],
   feature_ids: [],
   epic_ids: [],
+  card_origins: [],
 };
 
 const LAZY_CHUNK = { timeout: 10_000 };

@@ -37,16 +37,18 @@ const filter: BoardFilter = {
   assigneeIds: ["user-2", "user-1"],
   featureIds: ["feature-1"],
   epicIds: ["epic-1"],
+  cardOrigins: ["support_ticket"],
 };
 
 describe("NO_FILTER", () => {
-  it("é o filtro que não filtra: os cinco critérios vazios", () => {
+  it("é o filtro que não filtra: os seis critérios vazios", () => {
     expect(NO_FILTER).toEqual({
       cardTypes: [],
       priorities: [],
       assigneeIds: [],
       featureIds: [],
       epicIds: [],
+      cardOrigins: [],
     });
   });
 });
@@ -72,7 +74,7 @@ describe("keepExistingReferences", () => {
     });
   });
 
-  it("não mexe nos tipos de card nem nas prioridades", () => {
+  it("não mexe nos tipos de card, nas prioridades nem nas origens", () => {
     const noOptions: BoardFilterOptions = { team: [], features: [], epics: [] };
 
     expect(keepExistingReferences(filter, noOptions)).toEqual({
@@ -81,6 +83,7 @@ describe("keepExistingReferences", () => {
       assigneeIds: [],
       featureIds: [],
       epicIds: [],
+      cardOrigins: ["support_ticket"],
     });
   });
 });

@@ -30,6 +30,7 @@ const userStory: Card = {
   updatedAt: "2026-10-13T12:00:00Z",
   description: "A lista precisa de filtro.",
   fields: { type: "user_story", acceptanceCriteria: ["O filtro fica na URL."] },
+  supportTicket: null,
   createdAt: "2026-10-12T09:00:00Z",
 };
 

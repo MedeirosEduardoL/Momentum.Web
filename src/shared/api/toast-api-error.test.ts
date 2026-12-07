@@ -24,6 +24,18 @@ describe("toastApiError", () => {
     );
   });
 
+  it("diz quando dá para tentar de novo, quando o Core manda o tempo de espera", () => {
+    toastApiError(
+      apiError(429, "SupportTicketSourceRateLimited", "O Megabrain está no limite de uso.", {
+        metadata: { retryAfterSeconds: 90 },
+      })
+    );
+
+    expect(toast.error).toHaveBeenCalledWith(
+      "O Megabrain está no limite de uso. Disponível de novo em 2 minutos."
+    );
+  });
+
   it("mostra a mensagem em português da falha técnica", () => {
     toastApiError(networkFailure);
 

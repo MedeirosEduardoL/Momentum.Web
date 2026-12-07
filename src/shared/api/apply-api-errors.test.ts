@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, type ApiErrorItem } from "./api-error";
-import { applyApiErrors } from "./apply-api-errors";
+import { applyApiErrors, hasFieldErrors } from "./apply-api-errors";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
@@ -86,5 +86,22 @@ describe("applyApiErrors", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "Não foi possível concluir a operação. Tente de novo."
     );
+  });
+});
+
+describe("hasFieldErrors", () => {
+  it("reconhece o erro com property, que o applyApiErrors leva a um campo", () => {
+    expect(
+      hasFieldErrors(
+        invalidRequest(errorItem("CardTitleRequired", "Informe o título do card.", "title"))
+      )
+    ).toBe(true);
+  });
+
+  it("não reconhece o erro sem property nem a falha que não veio do Core", () => {
+    expect(
+      hasFieldErrors(invalidRequest(errorItem("ProjectArchived", "O projeto está arquivado.")))
+    ).toBe(false);
+    expect(hasFieldErrors(new Error("socket hang up"))).toBe(false);
   });
 });

@@ -2,9 +2,9 @@
 id: conexao-com-o-movidesk
 titulo: A senha do Movidesk só vive no formulário de conexão, com o portal à vista, e o portal da organização é coisa do administrador
 status: revogado
-revogado_por: nenhum
+revogado_por: addon-do-megabrain
 criado: 2026-10-17
-atualizado: 2026-10-19
+atualizado: 2026-12-07
 touches:
   - src/features/helpdesk/**
   - src/pages/account/my-account/**
@@ -23,8 +23,8 @@ relacionados: [administracao-da-organizacao, guard-de-rota]
 ## PARA_QUE_SERVE
 
 - Revogado em 2026-10-19: o usuário suspendeu a integração com o Movidesk, e o passo 9.4 removeu
-  a feature `helpdesk`, a aba "Movidesk" e a página "Minha conta". Os chamados virão do Megabrain,
-  por uma integração ainda sem desenho.
+  a feature `helpdesk`, a aba "Movidesk" e a página "Minha conta". Em 2026-12-07 os chamados
+  voltaram pelo addon do Megabrain, por projeto (conhecimento `addon-do-megabrain`).
 - Deixa o administrador informar o Movidesk da organização e cada pessoa conectar o próprio login
   a ele, para o Core ler os chamados dela (passo 9.1 do Core, conhecimento
   `conexao-com-o-movidesk` de lá).

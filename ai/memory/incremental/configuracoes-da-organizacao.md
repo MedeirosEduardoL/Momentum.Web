@@ -64,6 +64,11 @@ em `../Momentum.Core/ai/memory/incremental/organizacao.md`; o que não pode queb
 - **Estados.** A lista de projetos mostra "Time" a todos e "Estados" só a quem administra o
   projeto; a tela dos estados é da feature `card` (`cards.md`), e a página só a encaixa no
   `ProjectContent`. Quem abre o endereço sem administrar o projeto vê o fluxo, sem as ações.
+- **Addons** (desde 2026-12-07). A lista de projetos mostra "Addons" só a quem administra o
+  projeto, ao lado de "Estados", para `/organizacao/projetos/$projectId/addons`. A tela é da
+  feature `support-ticket` (`SupportTicketAddonSettings`), que a página encaixa no
+  `ProjectContent`; quem abre o endereço sem administrar o projeto vê só o aviso, sem consultar o
+  addon (o Core responderia 403). O único addon é o do Megabrain (`addon-do-megabrain.md`).
 - **Nome do projeto.** Na lista de projetos, como na página inicial, o nome do projeto é o link
   para os boards dele. A feature `project` não conhece URL: o link entra pela página, em
   `renderNameLink` (`OrganizationProjectList` e `ProjectList`), ao lado de `renderActions`.

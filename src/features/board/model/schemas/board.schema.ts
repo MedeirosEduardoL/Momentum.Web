@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CARD_PRIORITIES, CARD_TYPES } from "@/features/card";
+import { CARD_ORIGINS, CARD_PRIORITIES, CARD_TYPES } from "@/features/card";
 
 export const BOARD_LIMITS = {
   name: 80,
@@ -21,6 +21,7 @@ export const boardSchema = z.object({
   assigneeIds: references("Escolha no máximo 50 responsáveis."),
   featureIds: references("Escolha no máximo 50 features."),
   epicIds: references("Escolha no máximo 50 epics."),
+  cardOrigins: z.array(z.enum(CARD_ORIGINS)),
 });
 
 export type BoardFormValues = z.infer<typeof boardSchema>;

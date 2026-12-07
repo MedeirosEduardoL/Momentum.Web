@@ -49,6 +49,7 @@ const card: Card = {
   updatedAt: localNoon(2026, 10, 13),
   description: "",
   fields: { type: "tech_debt", impact: "" },
+  supportTicket: null,
   createdAt: localNoon(2026, 10, 12),
 };
 

@@ -3,7 +3,7 @@ id: telas-de-board
 titulo: O board escolhe quais cards aparecem, a feature de card os cria na primeira coluna e os move entre colunas e raias, e a tela relê as colunas depois de todo movimento e de todo card novo
 status: ativo
 criado: 2026-10-13
-atualizado: 2026-11-26
+atualizado: 2026-12-07
 touches:
   - src/features/card/model/lib/card-order.ts
   - src/features/card/model/hooks/use-reorder-card.ts
@@ -21,6 +21,9 @@ touches:
   - src/features/board/api/board.queries.ts
   - src/features/board/api/board.mutations.ts
   - src/features/board/model/hooks/use-board-form.ts
+  - src/features/board/model/schemas/board.schema.ts
+  - src/features/board/ui/board-form.tsx
+  - src/features/card/model/lib/card-options.ts
   - src/features/board/model/lib/board-filter.ts
   - src/features/board/model/lib/board-selection.ts
   - src/features/board/model/lib/board-options.ts
@@ -112,6 +115,10 @@ simbolos:
   - CardPlacer
   - usePlaceBoardCard
   - placeBoardCard
+  - CARD_ORIGINS
+  - CARD_ORIGIN_OPTIONS
+  - cardOrigins
+  - card_origins
 relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organizacao, guard-de-rota, carga-inicial]
 ---
 
@@ -366,6 +373,10 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
 - INV-44: Soltar o cartão sobre outro da mesma célula o põe acima ou abaixo dele, pela metade do
   cartão em que foi solto, com a linha de destaque nesse lado; sobre cartão de outra célula vale o
   movimento de coluna ou de raia (INV-18), e soltar onde já está não chama a API.
+- INV-45: O critério "Origem" do formulário do board tem só "Criados pelo time" (`manual`) e
+  "Chamados" (`support_ticket`), as opções de `CARD_ORIGIN_OPTIONS` da feature `card`; o filtro
+  leva `cardOrigins` em toda leitura e gravação (`card_origins` no `POST` e no `PATCH`, vazio
+  quando nenhuma está marcada), e marcar as duas ou nenhuma não filtra.
 
 ## LIMITACOES
 
@@ -424,6 +435,8 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   com uma pessoa escolhida no seletor "Responsável".
 - Fechar o formulário do card novo (Esc, "Cancelar", trocar de board ou de filtro) perde o título
   digitado.
+- Num board que filtra só "Chamados" (o board Movidesk - Megabrain, que o addon cria), o card
+  criado pelo formulário rápido nasce com origem `manual` e some do board quando as colunas voltam.
 
 ## OBJETIVOS
 
@@ -458,9 +471,13 @@ relacionados: [telas-de-card, telas-de-feature-e-epic, administracao-da-organiza
   src/features/card/model/lib/card-state-columns.test.ts
   src/features/card/model/lib/card-completion.test.ts
   src/features/card/ui/card-state-columns.test.tsx src/app/routes/board-search.test.ts`
+- `npx vitest run src/features/board/model/schemas/board.schema.test.ts
+  src/features/board/api/board.service.test.ts` e o teste "cria o board com o nome e os critérios
+  marcados" de `project-board.test.tsx` cobrem a origem no schema, no contrato e no formulário
+  (INV-45).
 - `rg -n "api/v1/cards|@/features/card" src/features/board --glob '!**/*.test.*'` só devolve
-  imports de tipos, de `toCardState` e `toCardSummary`, das listas e opções de tipo e de
-  prioridade, e de `toAssigneeOptions` e `toFeatureOptions` (INV-1).
+  imports de tipos, de `toCardState` e `toCardSummary`, das listas e opções de tipo, de
+  prioridade e de origem, e de `toAssigneeOptions` e `toFeatureOptions` (INV-1).
 - `rg -n "mutate" src/features/card/model/hooks/use-move-card.ts` devolve duas chamadas: a de
   `update`, só com `cardId` e `cardStateId`, e a de `assignment`, depois dela (INV-1).
 - `rg -n "@/features/board" src/features` não devolve nada (INV-2).

@@ -10,6 +10,7 @@ export type IssueSeverity = Schemas["IssueSeverity"];
 export type CardTaskState = Schemas["CardTaskState"];
 export type CardTaskKind = Schemas["CardTaskKind"];
 export type CardRelationKind = Schemas["CardRelationKind"];
+export type CardOrigin = Schemas["BoardFilter"]["card_origins"][number];
 
 export type CardState = {
   id: string;
@@ -89,9 +90,15 @@ export type CardSummary = {
   updatedAt: string;
 };
 
+export type CardSupportTicket = {
+  number: string;
+  url: string | null;
+};
+
 export type Card = CardSummary & {
   description: string;
   fields: CardTypeFields;
+  supportTicket: CardSupportTicket | null;
   createdAt: string;
 };
 

@@ -65,6 +65,7 @@ const createdCard: Card = {
   updatedAt: "2026-10-13T12:00:00Z",
   description: "Precisamos decidir o transporte.",
   fields: { type: "spike", question: "Vale usar SSE?", deadline: "2026-10-20", conclusion: "" },
+  supportTicket: null,
   createdAt: "2026-10-13T12:00:00Z",
 };
 const onCreated = vi.fn();

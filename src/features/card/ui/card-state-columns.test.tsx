@@ -701,6 +701,7 @@ describe("CardStateColumns — card novo no board", () => {
     ...card(20, fresh, { type: "spike", title: "Avaliar SSE", priority: "high", assignee: ana }),
     description: "",
     fields: { type: "spike", question: "", deadline: null, conclusion: "" },
+    supportTicket: null,
     createdAt: "2026-10-20T12:00:00Z",
   };
 

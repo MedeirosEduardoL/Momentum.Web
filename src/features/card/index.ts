@@ -8,6 +8,8 @@ export { CreateCardForm } from "./ui/create-card-form";
 export { EditCardForm } from "./ui/edit-card-form";
 export { toCardState, toCardSummary } from "./api/card.service";
 export {
+  CARD_ORIGINS,
+  CARD_ORIGIN_OPTIONS,
   CARD_PRIORITIES,
   CARD_PRIORITY_OPTIONS,
   CARD_TYPES,
@@ -20,6 +22,7 @@ export type {
   Card,
   CardListFilters,
   CardNeighbors,
+  CardOrigin,
   CardPlacer,
   CardPriority,
   CardState,

@@ -35,6 +35,7 @@ const card: Card = {
   updatedAt: "2026-10-20T10:00:00Z",
   description: "",
   fields: { type: "user_story", acceptanceCriteria: [] },
+  supportTicket: null,
   createdAt: "2026-10-20T09:00:00Z",
 };
 const task: CardTask = {

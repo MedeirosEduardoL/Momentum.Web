@@ -34,6 +34,16 @@ export function OrganizationProjectsPage() {
               Estados
             </TextLink>
           )}
+          {canAdministerProject(project) && (
+            <TextLink
+              to="/organizacao/projetos/$projectId/addons"
+              params={{ projectId: project.id }}
+              className="text-sm"
+              aria-label={`Addons de ${project.name}`}
+            >
+              Addons
+            </TextLink>
+          )}
         </span>
       )}
       renderNextStep={(project, finish) => (

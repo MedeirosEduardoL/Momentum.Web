@@ -45,6 +45,7 @@ const board: Board = {
     assigneeIds: ["user-1"],
     featureIds: ["feature-1"],
     epicIds: ["epic-1"],
+    cardOrigins: ["support_ticket"],
   },
 };
 
@@ -79,6 +80,7 @@ describe("useBoardForm", () => {
       assigneeIds: [],
       featureIds: [],
       epicIds: [],
+      cardOrigins: [],
     });
   });
 
@@ -89,7 +91,7 @@ describe("useBoardForm", () => {
     });
   });
 
-  it("grava o nome sem espaços e o filtro com os cinco critérios, e entrega o board gravado", async () => {
+  it("grava o nome sem espaços e o filtro com os seis critérios, e entrega o board gravado", async () => {
     const result = renderBoardForm();
 
     await submit(result, validValues);

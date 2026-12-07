@@ -163,8 +163,9 @@ conta.
 - **Coluna cortada.** Quando o total passa dos cards que vieram, o cabeçalho mostra "100 de N
   cards" e o link "Ver na lista", para a lista do mesmo board filtrada pelo estado e, se houver, pelo
   responsável escolhido ou por "Sem responsável".
-- **Criar e editar.** Um diálogo com o nome e os cinco critérios, cada um num grupo de caixas de
-  marcar: tipos de card, prioridades, responsáveis (o time), features e epics. Depois de criar, a
+- **Criar e editar.** Um diálogo com o nome e os seis critérios, cada um num grupo de caixas de
+  marcar: tipos de card, prioridades, origem ("Criados pelo time" e "Chamados", desde
+  2026-12-07), responsáveis (o time), features e epics. Depois de criar, a
   tela abre o board novo. Editar parte do board aberto.
 - **Excluir.** Com confirmação, que diz que os cards não mudam. Depois, a tela volta ao primeiro
   board, ou ao estado de projeto sem board.
@@ -183,7 +184,7 @@ conta.
 ## Contrato, onde é traiçoeiro
 
 - **O `PATCH` de board troca o filtro inteiro quando ele vai.** O formulário manda sempre o nome e
-  os cinco critérios; não há gravação de um critério só.
+  os seis critérios; não há gravação de um critério só.
 - **O Core confere o id que entra no filtro, não o que já estava gravado.** Um board guarda o id
   de quem saiu do time, ou de feature e de epic excluídos, e esse id órfão não casa com card
   nenhum. Mandá-lo de volta no `PATCH` responde 422. Por isso `keepExistingReferences` tira do
@@ -192,11 +193,16 @@ conta.
 - **Critério vazio não filtra.** Board criado sem marcar nada mostra todos os cards não
   arquivados do projeto.
 - **Marcar tudo também não filtra** (desde 2026-11-25). O Core grava vazio o critério que marca
-  todos os tipos, todas as prioridades ou todo o time, e devolve o board assim: reabrir "Editar
+  todos os tipos, todas as prioridades, as duas origens ou todo o time, e devolve o board assim: reabrir "Editar
   board" mostra esses critérios sem nada marcado. O formulário diz isso no texto de cima. Feature
   e epic ficam como vieram.
 - **Vêm todos os estados, inclusive os vazios**: a tela não busca os estados à parte, e as opções
   do seletor do cartão saem das próprias colunas.
+- **A origem é do card, não do board.** O card criado pelo board, pela lista ou pela tela de card
+  novo nasce `manual`; só o card criado pelo addon do Megabrain é `support_ticket`
+  (`addon-do-megabrain.md`). Num board que filtra só "Chamados", como o board Movidesk - Megabrain
+  que o addon cria, o card novo do formulário rápido some quando as colunas voltam, com o aviso de
+  card fora do filtro.
 - **Mudar o estado não tira o card do board**, porque o filtro não tem critério de estado. Ele só
   some se outra coisa mudou no meio-tempo (o tipo não muda; a prioridade, o responsável e a
   feature, sim).

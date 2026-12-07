@@ -3,7 +3,7 @@ id: telas-de-card
 titulo: A tela do card mostra texto de terceiros só sanitizado, grava no Core sem apagar o que não mudou nem o que outra pessoa mudou, muda tasks, relações, feature e estados pelas rotas próprias e acha o outro card de uma relação pela busca, sem arquivados
 status: ativo
 criado: 2026-10-13
-atualizado: 2026-10-22
+atualizado: 2026-12-07
 touches:
   - src/features/card/api/card.service.ts
   - src/features/card/api/card-task.service.ts
@@ -83,7 +83,10 @@ simbolos:
   - useCardExtensions
   - cardPanels
   - cardExtensions
-relacionados: [guard-de-rota, telas-de-feature-e-epic, telas-de-board, entrevista-do-card]
+  - supportTicket
+  - ExternalTextLink
+  - isHttpsUrl
+relacionados: [guard-de-rota, telas-de-feature-e-epic, telas-de-board, entrevista-do-card, addon-do-megabrain]
 ---
 
 ## PARA_QUE_SERVE
@@ -226,6 +229,10 @@ relacionados: [guard-de-rota, telas-de-feature-e-epic, telas-de-board, entrevist
   edição, que usa os mesmos campos.
 - INV-26: A feature `card` não importa `attachment`, `card-interview` nem `card-brief`: o que vem
   delas entra por `CardWorkItemRenderers` e pelo contexto `CardExtensions`.
+- INV-27: O card que veio de um chamado (`supportTicket`) mostra, nas propriedades, a linha
+  "Chamado" com o número como texto do React; o número só é link pelo `ExternalTextLink`, quando a
+  URL é `https:` (`isHttpsUrl`), em outra aba e com `rel="noopener noreferrer"`. Sem URL `https:`,
+  aparece só o número.
 
 ## LIMITACOES
 
@@ -287,6 +294,8 @@ relacionados: [guard-de-rota, telas-de-feature-e-epic, telas-de-board, entrevist
 - `rg -c "onSettled: refreshCards" src/features/card/api/card.mutations.ts` devolve 10, uma por
   mutation do arquivo (INV-7).
 - `rg -n "@/features/card" src/app` só devolve linhas `import type` (INV-9).
+- `npx vitest run src/features/card/ui/card-properties.test.tsx src/shared/ui/external-text-link.test.tsx
+  src/shared/lib/https-url.test.ts`, em "chamado de origem" e nos endereços recusados (INV-27).
 - `rg -n "feature_id" src/features/card/api/card.service.ts` só mostra a leitura do card, o filtro
   da lista, o corpo de `createCard` e o de `setCardFeature`; nada em `updateCard` (INV-10).
 - `rg -n "assignee" src/features/card/api/card-task.service.ts` não mostra responsável no corpo de

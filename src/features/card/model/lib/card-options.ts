@@ -3,6 +3,7 @@ import type { Project, ProjectMember } from "@/features/project";
 import type { SelectOption } from "@/shared/ui/select-field";
 import type {
   CardAssignee,
+  CardOrigin,
   CardPriority,
   CardRelationKind,
   CardState,
@@ -35,6 +36,8 @@ export const CARD_PRIORITIES = [
   "medium",
   "low",
 ] as const satisfies readonly CardPriority[];
+
+export const CARD_ORIGINS = ["manual", "support_ticket"] as const satisfies readonly CardOrigin[];
 
 export const ISSUE_SEVERITIES = [
   "critical",
@@ -82,6 +85,11 @@ export const CARD_PRIORITY_LABELS: Record<CardPriority, string> = {
   high: "Alta",
   medium: "Média",
   low: "Baixa",
+};
+
+export const CARD_ORIGIN_LABELS: Record<CardOrigin, string> = {
+  manual: "Criados pelo time",
+  support_ticket: "Chamados",
 };
 
 export const ISSUE_SEVERITY_LABELS: Record<IssueSeverity, string> = {
@@ -145,6 +153,7 @@ function toOptions<TValue extends string>(
 
 export const CARD_TYPE_OPTIONS = toOptions(CARD_TYPES, CARD_TYPE_LABELS);
 export const CARD_PRIORITY_OPTIONS = toOptions(CARD_PRIORITIES, CARD_PRIORITY_LABELS);
+export const CARD_ORIGIN_OPTIONS = toOptions(CARD_ORIGINS, CARD_ORIGIN_LABELS);
 export const ISSUE_SEVERITY_OPTIONS = toOptions(ISSUE_SEVERITIES, ISSUE_SEVERITY_LABELS);
 export const CARD_TASK_STATE_OPTIONS = toOptions(CARD_TASK_STATES, CARD_TASK_STATE_LABELS);
 export const CARD_TASK_KIND_OPTIONS = toOptions(CARD_TASK_KINDS, CARD_TASK_KIND_LABELS);

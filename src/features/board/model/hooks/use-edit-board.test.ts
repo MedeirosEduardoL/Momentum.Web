@@ -27,6 +27,7 @@ const board: Board = {
     assigneeIds: ["user-1", "user-9"],
     featureIds: ["feature-9"],
     epicIds: [],
+    cardOrigins: ["manual"],
   },
 };
 const onSaved = vi.fn();
@@ -69,6 +70,7 @@ describe("useEditBoard", () => {
         assigneeIds: ["user-1"],
         featureIds: [],
         epicIds: [],
+        cardOrigins: ["manual"],
       },
     });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: boardKeys.all });

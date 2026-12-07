@@ -2945,6 +2945,282 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support-ticket-integrations/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Diz se o addon do Megabrain está habilitado no projeto e qual board recebe os cards criados dos chamados; só para quem administra o projeto. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketIntegrationResponseDto"];
+                    };
+                };
+            };
+        };
+        /** @description Habilita o addon do Megabrain no projeto e cria, ou reaproveita, o board Movidesk - Megabrain filtrado pelos cards criados de chamados; repetir não muda nada. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketIntegrationResponseDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** @description Desabilita o addon do Megabrain no projeto e apaga os chamados atualizados; o board e os cards criados continuam. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-ticket-connections/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Devolve o nome, o e-mail e a validade da conexão da pessoa ao Megabrain, sem o token; conexão expirada é apagada e responde como inexistente. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketConnectionResponseDto"];
+                    };
+                };
+            };
+        };
+        /** @description Entra no Megabrain com o login e a senha do Movidesk da pessoa; a senha é descartada e só o token, cifrado, fica guardado até expirar. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetSupportTicketConnectionRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketConnectionResponseDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** @description Sai do Megabrain, em melhor esforço, e apaga a conexão da pessoa. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lista os chamados abertos das pessoas do time trazidos na última atualização de quem pede, com os novos primeiro e o card já criado de cada um. */
+        get: {
+            parameters: {
+                query?: {
+                    project_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketListResponseDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-ticket-refreshes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Atualiza, pelo Megabrain, os chamados abertos das pessoas do time e devolve a lista; precisa da conexão de quem pede. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateSupportTicketRefreshRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketListResponseDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support-ticket-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Cria uma issue no projeto para cada chamado escolhido da lista atualizada, ligada ao chamado e visível no board Movidesk - Megabrain; o chamado que já virou card volta sem criar outro. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateSupportTicketImportRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportTicketImportResponseDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3006,6 +3282,7 @@ export interface components {
             assignee_ids: string[];
             feature_ids: string[];
             epic_ids: string[];
+            card_origins: ("manual" | "support_ticket")[];
         };
         BoardFilterRequestDto: {
             card_types?: null | ("user_story" | "spike" | "issue" | "tech_debt")[];
@@ -3013,6 +3290,7 @@ export interface components {
             assignee_ids?: null | string[];
             feature_ids?: null | string[];
             epic_ids?: null | string[];
+            card_origins?: null | ("manual" | "support_ticket")[];
         };
         BoardMemberResponseDto: {
             /** Format: uuid */
@@ -3091,6 +3369,7 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+            support_ticket: null | components["schemas"]["CardSupportTicketDto"];
         };
         /** @enum {string} */
         CardStateCategory: "to_do" | "in_progress" | "done" | "cancelled";
@@ -3136,6 +3415,10 @@ export interface components {
             archived: boolean;
             /** Format: date-time */
             updated_at: string;
+        };
+        CardSupportTicketDto: {
+            number: string;
+            url: null | string;
         };
         /** @enum {string} */
         CardTaskKind: "task" | "bug" | "impediment";
@@ -3231,6 +3514,15 @@ export interface components {
         CreateProjectRequestDto: {
             name: null | string;
             key: null | string;
+        };
+        CreateSupportTicketImportRequestDto: {
+            /** Format: uuid */
+            project_id: null | string;
+            ticket_numbers: null | string[];
+        };
+        CreateSupportTicketRefreshRequestDto: {
+            /** Format: uuid */
+            project_id: null | string;
         };
         DecideInterviewProposalRequestDto: {
             status: null | components["schemas"]["InterviewProposalStatus"];
@@ -3530,6 +3822,10 @@ export interface components {
         SetProjectMemberRequestDto: {
             role: null | components["schemas"]["ProjectRole"];
         };
+        SetSupportTicketConnectionRequestDto: {
+            login: null | string;
+            password: null | string;
+        };
         SignInRequestDto: {
             email: null | string;
             password: null | string;
@@ -3546,6 +3842,72 @@ export interface components {
         };
         /** Format: binary */
         Stream: string;
+        SupportTicketCardResponseDto: {
+            /** Format: uuid */
+            card_id: string;
+            identifier: string;
+            is_archived: boolean;
+        };
+        SupportTicketConnectionResponseDto: {
+            name: string;
+            email: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        SupportTicketImportedCardDto: {
+            ticket_number: string;
+            /** Format: uuid */
+            card_id: string;
+            identifier: string;
+            created: boolean;
+        };
+        SupportTicketImportResponseDto: {
+            /** Format: uuid */
+            board_id: string;
+            cards: components["schemas"]["SupportTicketImportedCardDto"][];
+        };
+        SupportTicketIntegrationResponseDto: {
+            /** Format: uuid */
+            project_id: string;
+            /** Format: uuid */
+            board_id: string;
+            /** Format: date-time */
+            enabled_at: string;
+        };
+        SupportTicketListResponseDto: {
+            /** Format: date-time */
+            refreshed_at: null | string;
+            /** Format: int32 */
+            member_count: number;
+            /** Format: int32 */
+            matched_member_count: number;
+            tickets: components["schemas"]["SupportTicketResponseDto"][];
+        };
+        SupportTicketOwnerResponseDto: {
+            /** Format: uuid */
+            user_id: string;
+            name: string;
+        };
+        /** @enum {string} */
+        SupportTicketPriority: "urgent" | "high" | "medium" | "low";
+        SupportTicketResponseDto: {
+            number: string;
+            subject: string;
+            status: components["schemas"]["SupportTicketStatus"];
+            status_label: string;
+            priority: null | components["schemas"]["SupportTicketPriority"];
+            priority_label: null | string;
+            service_name: null | string;
+            requester_name: null | string;
+            owner: null | components["schemas"]["SupportTicketOwnerResponseDto"];
+            /** Format: date-time */
+            opened_at: null | string;
+            url: null | string;
+            is_new: boolean;
+            card: null | components["schemas"]["SupportTicketCardResponseDto"];
+        };
+        /** @enum {string} */
+        SupportTicketStatus: "new" | "open" | "pending";
         TechDebtFieldsDto: {
             impact: null | string;
         };

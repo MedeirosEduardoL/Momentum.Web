@@ -1,5 +1,6 @@
 import { Button } from "@/shared/ui/button";
 import { ConfirmButton } from "@/shared/ui/confirm-button";
+import { ExternalTextLink } from "@/shared/ui/external-text-link";
 import { SelectField } from "@/shared/ui/select-field";
 import { useCardActions } from "../model/hooks/use-card-actions";
 import { useCompletionConfirmation } from "../model/hooks/use-completion-confirmation";
@@ -54,6 +55,14 @@ export function CardProperties({ card, options }: CardPropertiesProps) {
         <div className="flex flex-col text-sm">
           <span className="text-ink-muted">{describeCardProgress(card)}</span>
           <span className="text-ink-subtle">{describeCardDates(card)}</span>
+          {card.supportTicket && (
+            <span className="text-ink-muted">
+              Chamado{" "}
+              <ExternalTextLink href={card.supportTicket.url}>
+                {card.supportTicket.number}
+              </ExternalTextLink>
+            </span>
+          )}
         </div>
         {card.isArchived ? (
           <Button variant="ghost" size="sm" disabled={actions.isBusy} onClick={actions.unarchive}>

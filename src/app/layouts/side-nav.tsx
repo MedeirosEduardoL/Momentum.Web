@@ -1,5 +1,6 @@
-import { Building2, FolderKanban, Settings, SquareKanban } from "lucide-react";
+import { BrainCircuit, Building2, FolderKanban, Settings, SquareKanban } from "lucide-react";
 import { ProjectIdentity } from "@/features/project";
+import { SupportTicketAddonGate } from "@/features/support-ticket";
 import { cn } from "@/shared/lib/cn";
 import { SideNavLink } from "@/shared/ui/side-nav-link";
 
@@ -32,6 +33,16 @@ export function SideNav({ projectId, isCollapsed }: SideNavProps) {
             <SquareKanban aria-hidden />
             <span>Boards</span>
           </SideNavLink>
+          <SupportTicketAddonGate projectId={projectId}>
+            <SideNavLink
+              to="/projetos/$projectId/chamados"
+              params={{ projectId }}
+              title="Megabrain"
+            >
+              <BrainCircuit aria-hidden />
+              <span>Megabrain</span>
+            </SideNavLink>
+          </SupportTicketAddonGate>
         </nav>
       )}
       <nav aria-label="Configurações" className="mt-auto flex flex-col gap-0.5">

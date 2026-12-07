@@ -21,6 +21,7 @@ const NO_CRITERIA = {
   assignee_ids: [],
   feature_ids: [],
   epic_ids: [],
+  card_origins: [],
 };
 
 const allCardsDto = {
@@ -532,6 +533,7 @@ describe("ProjectBoard — administração do board", () => {
     await user.click(dialog.getByRole("checkbox", { name: "Ana Souza" }));
     await user.click(dialog.getByRole("checkbox", { name: "Filtros da lista" }));
     await user.click(dialog.getByRole("checkbox", { name: "Lista de cards" }));
+    await user.click(dialog.getByRole("checkbox", { name: "Chamados" }));
     await user.click(dialog.getByRole("button", { name: "Criar board" }));
 
     await waitFor(() =>
@@ -550,6 +552,7 @@ describe("ProjectBoard — administração do board", () => {
         assignee_ids: ["user-1"],
         feature_ids: ["feature-1"],
         epic_ids: ["epic-1"],
+        card_origins: ["support_ticket"],
       },
     });
     expect(screen.queryByRole("dialog", { name: "Novo board" })).toBeNull();
@@ -612,6 +615,7 @@ describe("ProjectBoard — administração do board", () => {
           assignee_ids: ["user-1"],
           feature_ids: [],
           epic_ids: [],
+          card_origins: [],
         },
       })
     );

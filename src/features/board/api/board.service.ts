@@ -41,6 +41,7 @@ function toBoard(dto: BoardDto): Board {
       assigneeIds: dto.filter.assignee_ids,
       featureIds: dto.filter.feature_ids,
       epicIds: dto.filter.epic_ids,
+      cardOrigins: dto.filter.card_origins,
     },
   };
 }
@@ -52,6 +53,7 @@ function toFilterPayload(filter: BoardFilter): Schemas["BoardFilterRequestDto"] 
     assignee_ids: filter.assigneeIds,
     feature_ids: filter.featureIds,
     epic_ids: filter.epicIds,
+    card_origins: filter.cardOrigins,
   };
 }
 

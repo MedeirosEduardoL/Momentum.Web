@@ -46,6 +46,7 @@ const card: Card = {
   updatedAt: "2026-10-17T12:00:00Z",
   description: "",
   fields: { type: "user_story", acceptanceCriteria: [] },
+  supportTicket: null,
   createdAt: "2026-10-16T09:00:00Z",
 };
 
@@ -122,5 +123,35 @@ describe("CardProperties — arquivar o card", () => {
     await waitFor(() => expect(updateCard).toHaveBeenCalled());
     expect(vi.mocked(updateCard).mock.calls[0][0]).toEqual({ cardId: "card-1", isArchived: false });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("CardProperties — chamado de origem", () => {
+  it("mostra o número do chamado com o link para o Movidesk", () => {
+    renderProperties({
+      ...card,
+      supportTicket: { number: "456789", url: "https://suporte.exemplo.test/456789" },
+    });
+
+    expect(screen.getByRole("link", { name: "456789 (abre em outra aba)" })).toHaveAttribute(
+      "href",
+      "https://suporte.exemplo.test/456789"
+    );
+  });
+
+  it("mostra só o número quando o endereço não é https", () => {
+    renderProperties({
+      ...card,
+      supportTicket: { number: "456789", url: "javascript:alert(1)" },
+    });
+
+    expect(screen.getByText("456789")).toBeVisible();
+    expect(screen.queryByRole("link", { name: /456789/ })).toBeNull();
+  });
+
+  it("não mostra a linha do chamado no card criado pelo time", () => {
+    renderProperties();
+
+    expect(screen.queryByText(/Chamado/)).toBeNull();
   });
 });

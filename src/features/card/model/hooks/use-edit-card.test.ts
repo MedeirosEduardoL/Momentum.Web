@@ -40,6 +40,7 @@ const card: Card = {
     severity: "high",
     location: "Lista de cards",
   },
+  supportTicket: null,
   createdAt: "2026-10-12T09:00:00Z",
 };
 const cardChangedByAnotherPerson: Card = {

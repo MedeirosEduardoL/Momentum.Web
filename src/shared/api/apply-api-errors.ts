@@ -18,6 +18,10 @@ function isFieldError(item: ApiErrorItem): item is FieldErrorItem {
   return item.property !== null;
 }
 
+export function hasFieldErrors(error: unknown) {
+  return toApiError(error).errors.some(isFieldError);
+}
+
 export function applyApiErrors<TValues extends FieldValues>(
   form: FormWithErrors<TValues>,
   error: unknown,

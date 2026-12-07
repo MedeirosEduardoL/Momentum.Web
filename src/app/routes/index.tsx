@@ -10,6 +10,7 @@ import { RouteGuard } from "./guards";
 import { createHomeRoutes } from "./home.routes";
 import { createInvitationRoutes } from "./invitation.routes";
 import { createOrganizationRoutes } from "./organization.routes";
+import { createSupportTicketRoutes } from "./support-ticket.routes";
 
 function RootComponent() {
   return (
@@ -97,6 +98,7 @@ const { projectListRoute } = createHomeRoutes(memberRoute);
 const cardRoutes = createCardRoutes(memberRoute);
 const featureRoutes = createFeatureRoutes(memberRoute);
 const { projectBoardRoute } = createBoardRoutes(memberRoute);
+const { projectSupportTicketsRoute } = createSupportTicketRoutes(memberRoute);
 
 const routeTree = rootRoute.addChildren([
   guestRoute.addChildren([accountRoutes.signInRoute, accountRoutes.signUpRoute]),
@@ -123,6 +125,7 @@ const routeTree = rootRoute.addChildren([
     featureRoutes.epicEditRoute,
     featureRoutes.newEpicFeatureRoute,
     projectBoardRoute,
+    projectSupportTicketsRoute,
   ]),
 ]);
 

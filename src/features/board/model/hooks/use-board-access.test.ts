@@ -23,7 +23,14 @@ const board: Board = {
   id: "board-1",
   projectId: "projeto-1",
   name: "Liderança",
-  filter: { cardTypes: [], priorities: [], assigneeIds: [], featureIds: [], epicIds: [] },
+  filter: {
+    cardTypes: [],
+    priorities: [],
+    assigneeIds: [],
+    featureIds: [],
+    epicIds: [],
+    cardOrigins: [],
+  },
   visibility: "members",
 };
 

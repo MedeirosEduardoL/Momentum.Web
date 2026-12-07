@@ -43,6 +43,12 @@ time deles; o administrador da organização muda papéis, marca quem pode usar 
 membros, convida, cria projetos e cuida dos times, e o administrador do projeto cuida do time
 dele.
 
+**Addon do Megabrain (2026-12-07):** o administrador do projeto habilita o addon na aba "Addons"
+do projeto; com ele habilitado, ganha o atalho "Megabrain" na navegação lateral, entra no
+Megabrain com o login do Movidesk, atualiza os chamados abertos do time e escolhe quais viram
+issues no board Movidesk - Megabrain. O board ganha o critério "Origem", e o card que veio de um
+chamado mostra o número dele com o link para o Movidesk.
+
 ## Telas
 
 | Rota | Página | Feature | Consome |
@@ -69,6 +75,8 @@ dele.
 | `/organizacao/projetos` | `OrganizationProjectsPage` (`pages/organization/projects`) | `project`, `board` | `GET /api/v1/projects`, com o nome de cada projeto levando aos boards dele; para o administrador da organização, `POST /api/v1/projects` e, no passo do primeiro board, `GET /api/v1/projects/{projectId}/members`, `GET /api/v1/features?project_id=`, `GET /api/v1/epics?project_id=` e `POST /api/v1/boards` |
 | `/organizacao/projetos/$projectId/time` | `ProjectTeamPage` (`pages/organization/project-team`) | `project` | `GET /api/v1/projects`, `GET /api/v1/projects/{projectId}/members`; para o administrador do projeto, `PUT` e `DELETE /api/v1/projects/{projectId}/members/{userId}` e `GET /api/v1/organizations/me/members` |
 | `/organizacao/projetos/$projectId/estados` | `ProjectStatesPage` (`pages/organization/project-states`) | `card`, `project` | `GET /api/v1/projects`, `GET /api/v1/card-states?project_id=`; para o administrador do projeto, `POST /api/v1/card-states`, `PATCH` e `DELETE /api/v1/card-states/{cardStateId}` |
+| `/organizacao/projetos/$projectId/addons` | `ProjectAddonsPage` (`pages/organization/project-addons`) | `support-ticket`, `project` | `GET /api/v1/projects`; para o administrador do projeto, `GET`, `PUT` e `DELETE /api/v1/support-ticket-integrations/{projectId}` |
+| `/projetos/$projectId/chamados` | `ProjectSupportTicketsPage` (`pages/support-ticket/project-support-tickets`) | `support-ticket`, `project` | Para o administrador do projeto: `GET /api/v1/support-ticket-integrations/{projectId}`; `GET`, `PUT` e `DELETE /api/v1/support-ticket-connections/me`; `GET /api/v1/support-tickets?project_id=`, `POST /api/v1/support-ticket-refreshes` e `POST /api/v1/support-ticket-imports`. O link do card leva a `/projetos/$projectId/boards?board=&card=`. O atalho da navegação lateral pede a mesma integração. |
 | qualquer rota desconhecida | `NotFoundPage` (`pages/system/not-found`) | — | Nada; `notFoundComponent` da rota raiz. |
 | erro em qualquer rota | `RouteErrorPage` (`pages/system/route-error`) | — | Nada; `errorComponent` da rota raiz, com "Tentar de novo" (`router.invalidate()`). |
 
@@ -85,7 +93,7 @@ em volta da página de convites.
 | `guest` | `/entrar`, `/cadastrar` | `AccessLayout` | Só quem não tem sessão; logado vai para `/`. |
 | `public` | `/confirmar-email`, `/esqueci-a-senha`, `/redefinir-senha`, `/aceitar-convite` | `AccessLayout` | Qualquer pessoa, com ou sem sessão; não consulta a sessão. |
 | `first-access` | `/primeiro-acesso` | `AccessLayout` | Logado sem organização, ou administrador da organização sem projeto. |
-| `member` | `/`, `/projetos/$projectId/cards` (redireciona), `/projetos/$projectId/cards/novo`, `/cards/$cardId`, `/cards/$cardId/editar`, `/projetos/$projectId/features` (redireciona), `/features/$featureId`, `/epics/$epicId`, `/projetos/$projectId/boards`, `/organizacao/membros`, `/organizacao/projetos`, `/organizacao/projetos/$projectId/time`, `/organizacao/projetos/$projectId/estados` | `AppLayout` (barra superior com o caminho organização › projeto, o tema, a pessoa e "Sair"; navegação lateral com Projetos, os hubs do projeto atual, Configurações do projeto e Organização); nas rotas de `/organizacao`, também o `OrganizationSettingsLayout` (título e abas) | Logado, com organização e, se administrador, com projeto. O projeto, o card, a feature e o epic que a pessoa não enxerga aparecem como não encontrados. |
+| `member` | `/`, `/projetos/$projectId/cards` (redireciona), `/projetos/$projectId/cards/novo`, `/cards/$cardId`, `/cards/$cardId/editar`, `/projetos/$projectId/features` (redireciona), `/features/$featureId`, `/epics/$epicId`, `/projetos/$projectId/boards`, `/projetos/$projectId/chamados`, `/organizacao/membros`, `/organizacao/projetos`, `/organizacao/projetos/$projectId/time`, `/organizacao/projetos/$projectId/estados`, `/organizacao/projetos/$projectId/addons` | `AppLayout` (barra superior com o caminho organização › projeto, o tema, a pessoa e "Sair"; navegação lateral com Projetos, os hubs do projeto atual (Boards e, para quem administra o projeto com o addon habilitado, Megabrain), Configurações do projeto e Organização); nas rotas de `/organizacao`, também o `OrganizationSettingsLayout` (título e abas) | Logado, com organização e, se administrador, com projeto. O projeto, o card, a feature e o epic que a pessoa não enxerga aparecem como não encontrados. |
 | `organization-administrator` | `/organizacao/convites` | os mesmos de `member` | Quem entra em `member` e é administrador da organização; o membro vai para `/`. |
 
 Em toda área com guard, as consultas são `GET /api/v1/accounts/me`, `GET /api/v1/organizations/me`
@@ -98,7 +106,6 @@ Do roadmap do produto, para orientar nomes e rotas; cada uma entra em "Telas" qu
 
 | Fase | Tela |
 | --- | --- |
-| 9 | Chamados do Movidesk de cada pessoa como cards |
 | 10 | Configuração e resultado da análise de código |
 
 ## Integração com o Core

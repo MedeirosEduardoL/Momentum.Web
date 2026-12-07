@@ -79,6 +79,7 @@ function cardWith(fields: CardTypeFields): Card {
     updatedAt: "2026-10-13T12:00:00Z",
     description: "A lista não mostra os cards.",
     fields,
+    supportTicket: null,
     createdAt: "2026-10-12T09:00:00Z",
   };
 }

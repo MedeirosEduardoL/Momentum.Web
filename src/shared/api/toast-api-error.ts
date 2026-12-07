@@ -1,6 +1,6 @@
 import { toast } from "sonner";
-import { getApiErrorMessage } from "./api-error";
+import { describeApiFailure } from "./describe-api-failure";
 
 export function toastApiError(error: unknown) {
-  toast.error(getApiErrorMessage(error));
+  toast.error(describeApiFailure(error));
 }

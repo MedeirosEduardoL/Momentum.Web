@@ -46,6 +46,7 @@ const card: Card = {
     impediment: { total: 0, done: 0 },
   },
   isArchived: false,
+  supportTicket: null,
   createdAt: "2026-10-21T10:00:00Z",
   updatedAt: "2026-10-21T10:00:00Z",
 };

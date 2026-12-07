@@ -131,6 +131,7 @@ function toCard(dto: CardDto): Card {
     ...toCardSummary(dto),
     description: dto.description,
     fields: toTypeFields(dto),
+    supportTicket: dto.support_ticket,
     createdAt: dto.created_at,
   };
 }

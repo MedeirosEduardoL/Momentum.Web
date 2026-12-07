@@ -21,6 +21,7 @@ const NO_CRITERIA = {
   assignee_ids: [],
   feature_ids: [],
   epic_ids: [],
+  card_origins: [],
 };
 
 const responses: Record<string, unknown> = {

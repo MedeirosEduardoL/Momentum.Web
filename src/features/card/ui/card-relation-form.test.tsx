@@ -75,6 +75,7 @@ const card: Card = {
   updatedAt: "2026-10-17T12:00:00Z",
   description: "",
   fields: { type: "tech_debt", impact: "Build lento" },
+  supportTicket: null,
   createdAt: "2026-10-12T09:00:00Z",
 };
 

@@ -3,7 +3,7 @@ id: guard-de-rota
 titulo: O guard decide o acesso por área, num lugar só, e é ele quem leva a pessoa de uma área a outra
 status: ativo
 criado: 2026-10-12
-atualizado: 2026-10-19
+atualizado: 2026-12-07
 touches:
   - src/app/routes/guards.tsx
   - src/app/routes/access-decision.ts
@@ -12,6 +12,7 @@ touches:
   - src/app/routes/card.routes.tsx
   - src/app/routes/feature.routes.tsx
   - src/app/routes/board.routes.tsx
+  - src/app/routes/support-ticket.routes.tsx
 simbolos:
   - RouteGuard
   - decideAccess
@@ -95,7 +96,7 @@ relacionados: [renovacao-da-sessao, administracao-da-organizacao]
   área `member`, e quem abre o endereço de um projeto que não enxerga vê "Projeto não encontrado"
   (o projeto não está na lista dela) ou o 404 do Core no card, na feature e no epic. O que só o
   administrador do projeto faz no board é escondido pela tela (`canAdministerProject`), não pelo
-  guard.
+  guard; o mesmo vale para a aba "Addons" e a tela dos chamados do Megabrain.
 - O guard esconde a tela, mas quem garante o acesso é o Core, em toda requisição.
 - O guard da área `organization-administrator` repete as consultas do guard de `member`; elas
   saem do cache, mas são dois observadores para as mesmas queries.
@@ -128,3 +129,6 @@ relacionados: [renovacao-da-sessao, administracao-da-organizacao]
   `memberRoute` como pai (INV-1).
 - Em `src/app/routes/board.routes.tsx`, a rota dos boards do projeto tem `memberRoute` como pai
   (INV-1).
+- Em `src/app/routes/support-ticket.routes.tsx`, a rota dos chamados do Megabrain tem
+  `memberRoute` como pai (INV-1); quem não administra o projeto é avisado pela tela, não pelo
+  guard (INV-13).
